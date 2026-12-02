@@ -173,3 +173,82 @@ test('Simulate 240 full bot games across 1-5 decks and 2-16 players with strict 
 
   assert.equal(totalSimulated, 240);
 });
+
+test('Card 3 (Battle Bunny) exposes loser card publicly and winner card ONLY to the loser', async () => {
+  const { playCard } = await import('../public/js/engine.js');
+  const classic = BUILTIN_DECKS[0];
+  const p1 = { id: 'p1', name: 'Alice', avatar: 'cat' };
+  const p2 = { id: 'p2', name: 'Bob', avatar: 'bunny' };
+  const p3 = { id: 'p3', name: 'Charlie', avatar: 'dog' };
+  const room = createRoom({
+    roomName: 'Duel Privacy Test',
+    hostPlayer: p1,
+    config: { selectedDecks: [{ ...classic, deckId: classic.id, qty: 1 }], pileMode: 'merged', maxPlayers: 6, tokensToWin: 'auto' }
+  });
+  room.players.push({ ...p2, isBot: false, ready: true, tokens: 0 });
+  room.players.push({ ...p3, isBot: false, ready: true, tokens: 0 });
+  startGame(room, p1.id);
+
+  // Set deterministic hands for Alice (holds 3 + 8) vs Bob (holds 5) vs Charlie (holds 4)
+  const g = room.game;
+  g.turnIndex = 0;
+  g.phase = 'play-card';
+  g.players[0].hand = [
+    { uid: 'c3', value: 3, name: 'Battle Bunny', nameTh: 'กระต่ายกล้ามสายบวก' },
+    { uid: 'c8', value: 8, name: 'Hermit Home Swap', nameTh: 'ปูเสฉวนยึดบ้าน' }
+  ];
+  g.players[1].hand = [{ uid: 'c5', value: 5, name: 'Snake Sorcerer', nameTh: 'งูจอมเวทสายเสกทิ้ง' }];
+  g.players[2].hand = [{ uid: 'c4', value: 4, name: 'Shell Shield', nameTh: 'เต่ากระดองกันกระสุน' }];
+
+  const res = playCard(room, 'p1', { cardUid: 'c3', targetId: 'p2' });
+  assert.equal(res.ok, true);
+
+  // Public state for Charlie (bystander): sees loserCard (5) but NO winnerCard!
+  const pubCharlie = getPublicRoomState(room, 'p3');
+  assert.equal(pubCharlie.game.lastPlayed.duel.outcome, 'decided');
+  assert.equal(pubCharlie.game.lastPlayed.duel.loserId, 'p2');
+  assert.equal(pubCharlie.game.lastPlayed.duel.loserCard.value, 5);
+  assert.equal(pubCharlie.game.lastPlayed.duel.winnerCard, undefined);
+  assert.equal(pubCharlie.game.privateEvent, null);
+
+  // Private state for Bob (loser): sees Alice's winnerCard (8)!
+  const pubBob = getPublicRoomState(room, 'p2');
+  assert.equal(pubBob.game.privateEvent.type, 'duel-loser');
+  assert.equal(pubBob.game.privateEvent.winnerCard.value, 8);
+  assert.equal(pubBob.game.privateEvent.loserCard.value, 5);
+
+  // Private state for Alice (winner): does not need duel-loser privateEvent
+  const pubAlice = getPublicRoomState(room, 'p1');
+  assert.equal(pubAlice.game.privateEvent, null);
+});
+
+test('Card 1 (Crystal Bowl) records guessed number & hit/miss publicly on lastPlayed', async () => {
+  const { playCard } = await import('../public/js/engine.js');
+  const classic = BUILTIN_DECKS[0];
+  const p1 = { id: 'p1', name: 'Alice', avatar: 'cat' };
+  const p2 = { id: 'p2', name: 'Bob', avatar: 'bunny' };
+  const room = createRoom({
+    roomName: 'Guess Display Test',
+    hostPlayer: p1,
+    config: { selectedDecks: [{ ...classic, deckId: classic.id, qty: 1 }], pileMode: 'merged', maxPlayers: 6, tokensToWin: 'auto' }
+  });
+  room.players.push({ ...p2, isBot: false, ready: true, tokens: 0 });
+  startGame(room, p1.id);
+
+  const g = room.game;
+  g.turnIndex = 0;
+  g.phase = 'play-card';
+  g.players[0].hand = [
+    { uid: 'c1', value: 1, name: 'Crystal Bowl', nameTh: 'ปลาทองอ่างคริสตัล' },
+    { uid: 'c4', value: 4, name: 'Shell Shield', nameTh: 'เต่ากระดองกันกระสุน' }
+  ];
+  g.players[1].hand = [{ uid: 'c7', value: 7, name: 'Jittery Juggler', nameTh: 'แมวคาเฟอีนโยนไพ่' }];
+
+  const res = playCard(room, 'p1', { cardUid: 'c1', targetId: 'p2', guessValue: 9 });
+  assert.equal(res.ok, true);
+
+  const pub = getPublicRoomState(room, 'p2');
+  assert.equal(pub.game.lastPlayed.guess.value, 9);
+  assert.equal(pub.game.lastPlayed.guess.hit, false);
+  assert.ok(pub.game.lastEvent.title.includes('[9]'));
+});

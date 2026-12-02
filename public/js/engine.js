@@ -792,43 +792,78 @@ export function playCard(room, playerId, { cardUid, targetId = null, guessValue 
     }
 
     case 3: {
-      // Battle Bunny: Secretly compare hand values, lower is eliminated
+      // Battle Bunny: Secretly compare hand values, lower is eliminated.
+      // Loser's hand card is revealed face-up to everyone; ONLY the loser sees the winner's card!
       const target = targetId ? game.players.find(p => p.id === targetId) : null;
       if (target && target.hand.length > 0 && active.hand.length > 0) {
         const myCard = active.hand[0];
         const theirCard = target.hand[0];
-        const duelSummary = {
-          type: 'duel',
-          attackerName: active.name,
-          attackerCard: { value: myCard.value, name: myCard.name, nameTh: myCard.nameTh },
-          defenderName: target.name,
-          defenderCard: { value: theirCard.value, name: theirCard.name, nameTh: theirCard.nameTh },
-          ts: Date.now()
-        };
-        game.privateEvents[active.id] = duelSummary;
-        game.privateEvents[target.id] = duelSummary;
 
-        if (myCard.value > theirCard.value) {
+        if (myCard.value !== theirCard.value) {
+          const attackerWon = myCard.value > theirCard.value;
+          const winner = attackerWon ? active : target;
+          const loser = attackerWon ? target : active;
+          const winnerCard = attackerWon ? myCard : theirCard;
+          const loserCard = attackerWon ? theirCard : myCard;
+
+          // Public duel result: shows loser's face-up card ONLY (never leaks winner's card)
+          if (game.lastPlayed) {
+            game.lastPlayed.duel = {
+              outcome: 'decided',
+              winnerId: winner.id,
+              winnerName: winner.name,
+              loserId: loser.id,
+              loserName: loser.name,
+              loserCard: { value: loserCard.value, name: loserCard.name, nameTh: loserCard.nameTh }
+            };
+          }
+
+          // Private duel reveal: ONLY the loser gets to see the winner's hand card
+          game.privateEvents[loser.id] = {
+            type: 'duel-loser',
+            playSeq: game.playSeq,
+            winnerId: winner.id,
+            winnerName: winner.name,
+            winnerCard: { value: winnerCard.value, name: winnerCard.name, nameTh: winnerCard.nameTh },
+            loserId: loser.id,
+            loserName: loser.name,
+            loserCard: { value: loserCard.value, name: loserCard.name, nameTh: loserCard.nameTh },
+            ts: Date.now()
+          };
+
           game.lastEvent = {
             type: 'elim',
-            title: `⚔️ Battle Bunny: ${active.name} ชนะดวล!`,
-            detail: `${target.name} แต้มน้อยกว่า (${theirCard.value} ${theirCard.name}) ตกรอบทันที!`
+            title: attackerWon
+              ? `⚔️ กระต่ายสายบวก: ${winner.name} ชนะดวล!`
+              : `⚔️ กระต่ายสายบวก: ${winner.name} สวนกลับชนะ!`,
+            detail: `${loser.name} ถือ [${loserCard.value}] ${loserCard.nameTh} แต้มน้อยกว่า ตกรอบทันที!`
           };
-          eliminatePlayer(room, target, `แพ้ดวล Battle Bunny ด้วยไพ่ ${theirCard.value} ${theirCard.name}`);
-        } else if (myCard.value < theirCard.value) {
-          game.lastEvent = {
-            type: 'elim',
-            title: `⚔️ Battle Bunny: ${target.name} สวนกลับชนะ!`,
-            detail: `${active.name} แต้มน้อยกว่า (${myCard.value} ${myCard.name}) ตกรอบเอง!`
-          };
-          eliminatePlayer(room, active, `แพ้ดวล Battle Bunny ด้วยไพ่ ${myCard.value} ${myCard.name}`);
+          eliminatePlayer(room, loser, `แพ้ดวลกระต่ายสายบวกด้วยไพ่ [${loserCard.value}] ${loserCard.nameTh}`);
         } else {
+          if (game.lastPlayed) {
+            game.lastPlayed.duel = {
+              outcome: 'tie',
+              attackerName: active.name,
+              defenderName: target.name
+            };
+          }
+          const tieEvent = {
+            type: 'duel-tie',
+            playSeq: game.playSeq,
+            attackerName: active.name,
+            defenderName: target.name,
+            tiedCard: { value: myCard.value, name: myCard.name, nameTh: myCard.nameTh },
+            ts: Date.now()
+          };
+          game.privateEvents[active.id] = tieEvent;
+          game.privateEvents[target.id] = tieEvent;
+
           game.lastEvent = {
             type: 'tie',
-            title: `⚔️ Battle Bunny เสมอ!`,
+            title: `⚔️ กระต่ายสายบวก เสมอ!`,
             detail: `${active.name} และ ${target.name} ถือไพ่แต้มเท่ากัน ทั้งคู่รอด!`
           };
-          addLog(game, `⚔️ ${active.name} ดวล Battle Bunny กับ ${target.name} — แต้มเท่ากัน ไม่มีใครตกรอบ`, 'action');
+          addLog(game, `⚔️ ${active.name} ดวลกระต่ายสายบวกกับ ${target.name} — แต้มเท่ากัน ไม่มีใครตกรอบ`, 'action');
         }
       } else {
         game.lastEvent = {
@@ -880,20 +915,31 @@ export function playCard(room, playerId, { cardUid, targetId = null, guessValue 
       if (target && target.hand.length > 0) {
         const g = Number(guessValue);
         const guessedDef = CARDS[g];
-        if (target.hand[0].value === g) {
+        const isHit = target.hand[0].value === g;
+        if (game.lastPlayed) {
+          game.lastPlayed.guess = {
+            targetId: target.id,
+            targetName: target.name,
+            value: g,
+            name: guessedDef.name,
+            nameTh: guessedDef.nameTh,
+            hit: isHit
+          };
+        }
+        if (isHit) {
           game.lastEvent = {
             type: 'elim',
-            title: `🔮 Crystal Bowl ทายถูกเป๊ะ!`,
-            detail: `${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.name} — ถูกต้อง! ${target.name} ตกรอบ!`
+            title: `🔮 ทายเลข [${g}] ${guessedDef.nameTh} — ถูกเป๊ะ!`,
+            detail: `${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.nameTh} — ถูกต้อง! ${target.name} ตกรอบทันที!`
           };
-          eliminatePlayer(room, target, `ถูก ${active.name} ทายไพ่ [${g}] ${guessedDef.name} ถูก`);
+          eliminatePlayer(room, target, `ถูก ${active.name} ทายไพ่ [${g}] ${guessedDef.nameTh} ถูก`);
         } else {
           game.lastEvent = {
             type: 'miss',
-            title: `🔮 Crystal Bowl ทายพลาด!`,
-            detail: `${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.name} — ผิด!`
+            title: `🔮 ทายเลข [${g}] ${guessedDef.nameTh} — ผิด!`,
+            detail: `${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.nameTh} — ทายพลาด!`
           };
-          addLog(game, `🔮 ${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.name} — ผิด!`, 'info');
+          addLog(game, `🔮 ${active.name} ทายว่า ${target.name} ถือ [${g}] ${guessedDef.nameTh} — ผิด!`, 'info');
         }
       } else {
         game.lastEvent = {

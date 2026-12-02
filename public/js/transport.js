@@ -110,7 +110,7 @@ class LocalFallbackStore {
         const r = this.rooms.get(code);
         if (!r) return;
         if (stepBotIfNeeded(r)) this.notifyRoom(code);
-      }, 1000);
+      }, 2700);
       this.botTimers.set(code, t);
     }
   }

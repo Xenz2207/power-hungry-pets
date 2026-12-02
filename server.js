@@ -145,7 +145,7 @@ function scheduleBotIfNeeded(code) {
       if (!r) return;
       const moved = stepBotIfNeeded(r);
       if (moved) broadcastRoom(code);
-    }, 1050);
+    }, 2700);
     botTimers.set(code, t);
   }
 }

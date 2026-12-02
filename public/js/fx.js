@@ -76,7 +76,7 @@ class FxEngine {
   /**
    * Call right AFTER rendering the game table with `room`.
    */
-  onRoomUpdate(room) {
+  onRoomUpdate(room, viewerId = null) {
     if (!room || room.status !== 'playing' || !room.game) {
       this.reset();
       return;
@@ -119,7 +119,7 @@ class FxEngine {
 
       // Trigger signature card audio + cinematic overlay!
       audio.playCardPower(lp.value, anyEliminated);
-      this.showCardCinematic(lp, g.lastEvent, actorEliminated);
+      this.showCardCinematic(lp, g.lastEvent, actorEliminated, viewerId, g.privateEvent);
 
       // Elimination shake & seat slam
       if (anyEliminated) {
@@ -255,7 +255,7 @@ class FxEngine {
   }
 
   // ---- Per-Card Cinematic Cut-In Overlay ----
-  showCardCinematic(lp, lastEvent, actorEliminated = false) {
+  showCardCinematic(lp, lastEvent, actorEliminated = false, viewerId = null, privateEvent = null) {
     const val = lp.value;
     const meta = CARD_CINEMATICS[val];
     const def = CARDS[val];
@@ -280,14 +280,86 @@ class FxEngine {
       </div>
     ` : '';
 
+    // Build center visual:
+    // - Card 3 (Battle Bunny decided duel): Show LOSER'S hand card to EVERYONE,
+    //   and show WINNER'S hand card ONLY to the LOSER (everyone else sees secret card-back!).
+    // - Card 1 (Crystal Bowl guess): Show Crystal Bowl + GUESSED number card + HIT/MISS badge!
+    // - All other cards: Big zooming XL card!
+    let centerVisualHtml = `
+      <div class="fx-cinema-card-wrap">
+        ${renderCard(val, { size: 'xl', glow: true, showQuip: false })}
+      </div>
+    `;
+    let customDurationMs = 1650;
+
+    if (val === 3 && lp.duel?.outcome === 'decided') {
+      const d = lp.duel;
+      const isLoserViewer = Boolean(
+        viewerId &&
+        viewerId === d.loserId &&
+        privateEvent?.type === 'duel-loser' &&
+        privateEvent.playSeq === lp.seq &&
+        privateEvent.winnerCard
+      );
+
+      const winnerCardHtml = isLoserViewer
+        ? renderCard(privateEvent.winnerCard.value, { size: 'md', glow: true, showQuip: false })
+        : renderCard(0, { size: 'md', faceDown: true });
+
+      const winnerFoot = isLoserViewer
+        ? `<div class="fx-duel-secret-tag">👁️ เห็นได้เฉพาะคุณ (ผู้แพ้ดวล): [${privateEvent.winnerCard.value}] ${esc(privateEvent.winnerCard.nameTh)}</div>`
+        : `<div class="fx-duel-secret-tag muted">🔒 ไพ่คนชนะเป็นความลับ (เห็นได้เฉพาะคนแพ้)</div>`;
+
+      centerVisualHtml = `
+        <div class="fx-duel-stage">
+          <div class="fx-duel-side loser">
+            <div class="fx-duel-badge loser">💀 แพ้ดวล ตกรอบ!</div>
+            <div class="fx-duel-player">${esc(d.loserName)}</div>
+            ${renderCard(d.loserCard.value, { size: 'md', showQuip: false })}
+            <div class="fx-duel-secret-tag loser">ไพ่ในมือคนแพ้: [${d.loserCard.value}] ${esc(d.loserCard.nameTh)}</div>
+          </div>
+          <div class="fx-duel-vs-mid">VS</div>
+          <div class="fx-duel-side winner">
+            <div class="fx-duel-badge winner">🏆 ชนะดวล!</div>
+            <div class="fx-duel-player">${esc(d.winnerName)}</div>
+            ${winnerCardHtml}
+            ${winnerFoot}
+          </div>
+        </div>
+      `;
+      customDurationMs = 2350;
+    } else if (val === 1 && lp.guess) {
+      const g = lp.guess;
+      const resultBadge = g.hit
+        ? `<div class="fx-guess-result hit">✅ ทายถูกเป๊ะ! ${esc(g.targetName)} ตกรอบทันที!</div>`
+        : `<div class="fx-guess-result miss">❌ ทายผิด! ${esc(g.targetName)} รอด!</div>`;
+
+      centerVisualHtml = `
+        <div class="fx-guess-banner">
+          🎯 ${esc(lp.playerName)} ทายว่า <strong>${esc(g.targetName)}</strong> ถือเลข <span class="fx-guess-num-chip">${g.value}</span> <strong>${esc(g.nameTh)}</strong>!
+        </div>
+        <div class="fx-duel-stage">
+          <div class="fx-duel-side">
+            <div class="fx-duel-badge">🔮 ใช้การ์ด</div>
+            ${renderCard(1, { size: 'md', showQuip: false })}
+          </div>
+          <div class="fx-duel-vs-mid">➔</div>
+          <div class="fx-duel-side ${g.hit ? 'winner' : ''}">
+            <div class="fx-duel-badge ${g.hit ? 'winner' : ''}">เลขที่ทาย: ${g.value}</div>
+            ${renderCard(g.value, { size: 'md', glow: g.hit, showQuip: false })}
+          </div>
+        </div>
+        ${resultBadge}
+      `;
+      customDurationMs = 2150;
+    }
+
     backdrop.innerHTML = `
       <div class="fx-speedlines"></div>
       ${meta.shieldRing ? '<div class="fx-shield-ring"></div>' : ''}
       ${meta.spotlight ? '<div class="fx-spotlight-beam"></div>' : ''}
       ${vsHtml}
-      <div class="fx-cinema-card-wrap">
-        ${renderCard(val, { size: 'xl', glow: true, showQuip: false })}
-      </div>
+      ${centerVisualHtml}
       <div class="fx-slam-text">${esc(slamText)}</div>
       <div class="fx-slam-sub">${esc(subText)}</div>
       <div class="fx-skip-hint">แตะที่ใดก็ได้เพื่อข้าม</div>
@@ -302,7 +374,7 @@ class FxEngine {
       this._spawnCardParticles(meta.particle, meta.color);
     }
 
-    const durationMs = reduced ? 520 : 1380;
+    const durationMs = reduced ? 650 : customDurationMs;
     this.overlayTimer = setTimeout(() => this.dismissCinematic(), durationMs);
   }
 

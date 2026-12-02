@@ -1291,8 +1291,10 @@ function renderGameView() {
   if (g.privateEvent && g.privateEvent.ts > state.lastPrivateEventTs) {
     state.lastPrivateEventTs = g.privateEvent.ts;
     const pe = g.privateEvent;
-    if (pe.type === 'duel') {
-      toast(`⚔️ ผลดวลลับ: ${pe.attackerName} [${pe.attackerCard.value} ${pe.attackerCard.nameTh}] VS ${pe.defenderName} [${pe.defenderCard.value} ${pe.defenderCard.nameTh}]`, 'info');
+    if (pe.type === 'duel-loser') {
+      toast(`⚔️ คุณแพ้ดวล! ไพ่ของคุณ [${pe.loserCard.value} ${pe.loserCard.nameTh}] แพ้ ${pe.winnerName} ที่ถือ [${pe.winnerCard.value} ${pe.winnerCard.nameTh}]`, 'info');
+    } else if (pe.type === 'duel-tie') {
+      toast(`⚔️ ดวลเสมอ! ทั้ง ${pe.attackerName} และ ${pe.defenderName} ถือ [${pe.tiedCard.value} ${pe.tiedCard.nameTh}] เท่ากัน`, 'info');
     }
   }
 
@@ -1314,7 +1316,7 @@ function renderGameView() {
   });
 
   // Trigger state-diff animations, sound effects, & cinematic overlays!
-  fx.onRoomUpdate(room);
+  fx.onRoomUpdate(room, state.player.id);
 
   const logBox = document.getElementById('game-log-list');
   if (logBox) {
