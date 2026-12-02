@@ -31,33 +31,19 @@
       <stop offset="0%" stop-color="#334155"/>
       <stop offset="100%" stop-color="#0F172A"/>
     </linearGradient>
-    <filter id="tableShadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#020617" flood-opacity="0.55"/>
-    </filter>
   </defs>
 
   <!-- Cool grey studio backdrop -->
   <rect width="1920" height="1080" fill="url(#outerGrey)"/>
 
-  <!-- Subtle diagonal geometric grid texture -->
-  <g opacity="0.08" stroke="#F8FAFC" stroke-width="2">
-    <line x1="0" y1="180" x2="1920" y2="180"/>
-    <line x1="0" y1="360" x2="1920" y2="360"/>
-    <line x1="0" y1="540" x2="1920" y2="540"/>
-    <line x1="0" y1="720" x2="1920" y2="720"/>
-    <line x1="0" y1="900" x2="1920" y2="900"/>
-    <line x1="320" y1="0" x2="320" y2="1080"/>
-    <line x1="640" y1="0" x2="640" y2="1080"/>
-    <line x1="960" y1="0" x2="960" y2="1080"/>
-    <line x1="1280" y1="0" x2="1280" y2="1080"/>
-    <line x1="1600" y1="0" x2="1600" y2="1080"/>
-  </g>
-
   <!-- Soft outer glow -->
   <ellipse cx="960" cy="555" rx="850" ry="495" fill="url(#rimGlow)"/>
 
+  <!-- Lightweight ground shadow (no heavy SVG feDropShadow filter -> 60fps!) -->
+  <ellipse cx="960" cy="596" rx="774" ry="444" fill="#020617" opacity="0.34"/>
+
   <!-- 3D Table Outer Rim -->
-  <ellipse cx="960" cy="576" rx="760" ry="435" fill="url(#tableEdge)" filter="url(#tableShadow)"/>
+  <ellipse cx="960" cy="576" rx="760" ry="435" fill="url(#tableEdge)"/>
 
   <!-- Main Round Grey Table Surface -->
   <ellipse cx="960" cy="544" rx="754" ry="428" fill="url(#tableFelt)" stroke="#1E293B" stroke-width="10"/>

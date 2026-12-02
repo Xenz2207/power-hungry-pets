@@ -46,6 +46,23 @@ export function renderFallbackArtHTML(value) {
   `;
 }
 
+// Preload & GPU-decode all card art once so cut-ins & hand renders hit 60/120fps with zero decode hitch
+const _preloadedImages = [];
+if (typeof window !== 'undefined') {
+  const preloadAll = () => {
+    const urls = [CARD_BACK_URL, ...Array.from({ length: 10 }, (_, i) => getCardArtUrl(i + 1))];
+    for (const url of urls) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      if (img.decode) img.decode().catch(() => {});
+      _preloadedImages.push(img);
+    }
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(preloadAll, { timeout: 1500 });
+  else setTimeout(preloadAll, 300);
+}
+
 // Register global image onerror handler once so inline HTML cards fall back cleanly
 if (typeof window !== 'undefined' && !window.__phpCardFallback) {
   window.__phpCardFallback = function (imgEl, value) {
@@ -115,7 +132,7 @@ export function renderCard(value, opts = {}) {
          title="[${def.value}] ${escHtml(def.nameTh)} (${escHtml(def.name)}) — ${escHtml(def.shortRule)}">
       <div class="php-card-art-layer">
         <img class="php-card-art" src="${imgUrl}" alt="${escHtml(def.nameTh)} (${escHtml(def.name)})"
-             draggable="false" onerror="window.__phpCardFallback(this, ${value})" />
+             decoding="async" draggable="false" onerror="window.__phpCardFallback(this, ${value})" />
       </div>
 
       <div class="php-card-top-scrim"></div>

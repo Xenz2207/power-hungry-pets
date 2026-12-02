@@ -57,7 +57,7 @@ class FxEngine {
       canvas.id = 'php-fx-canvas';
       document.body.appendChild(canvas);
     }
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = window.innerWidth <= 760 ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
     const w = window.innerWidth;
     const h = window.innerHeight;
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -459,7 +459,8 @@ class FxEngine {
 
   _burst(cx, cy, count, colors, opts = {}) {
     const { shape = 'circle', speed = 10, gravity = 0.1, swirl = 0, upward = false } = opts;
-    for (let i = 0; i < count; i++) {
+    const scaledCount = window.innerWidth <= 760 ? Math.min(28, Math.ceil(count * 0.55)) : count;
+    for (let i = 0; i < scaledCount; i++) {
       const ang = upward
         ? (-Math.PI * 0.85 + Math.random() * Math.PI * 0.7)
         : (Math.random() * Math.PI * 2);
@@ -475,7 +476,7 @@ class FxEngine {
         color: colors[i % colors.length],
         shape,
         life: 1,
-        decay: 0.014 + Math.random() * 0.013,
+        decay: 0.016 + Math.random() * 0.014,
         gravity,
         swirl
       });
@@ -485,29 +486,33 @@ class FxEngine {
 
   _startLoop() {
     if (this.rafId) return;
-    const tick = () => {
+    let lastTs = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(2.5, Math.max(0.25, (now - lastTs) / 16.6667));
+      lastTs = now;
+
       const { canvas, dpr } = this._ensureStage();
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
+      const ctx = canvas.getContext('2d', { alpha: true });
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         if (p.swirl) {
-          const cos = Math.cos(p.swirl);
-          const sin = Math.sin(p.swirl);
+          const ang = p.swirl * dt;
+          const cos = Math.cos(ang);
+          const sin = Math.sin(ang);
           const nvx = p.vx * cos - p.vy * sin;
           const nvy = p.vx * sin + p.vy * cos;
           p.vx = nvx;
           p.vy = nvy;
         }
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.vx *= 0.985;
-        p.rot += p.vrot;
-        p.life -= p.decay;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.gravity * dt;
+        p.vx *= Math.pow(0.985, dt);
+        p.rot += p.vrot * dt;
+        p.life -= p.decay * dt;
 
         if (p.life <= 0) {
           this.particles.splice(i, 1);
@@ -519,12 +524,9 @@ class FxEngine {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        ctx.strokeStyle = '#18120F';
-        ctx.lineWidth = 1.6;
 
         if (p.shape === 'card') {
           ctx.fillRect(-p.size * 0.36, -p.size * 0.52, p.size * 0.72, p.size * 1.04);
-          ctx.strokeRect(-p.size * 0.36, -p.size * 0.52, p.size * 0.72, p.size * 1.04);
         } else if (p.shape === 'rect') {
           ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
         } else if (p.shape === 'spark') {
@@ -537,7 +539,7 @@ class FxEngine {
           ctx.fill();
         } else if (p.shape === 'ring') {
           ctx.strokeStyle = p.color;
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
           ctx.stroke();
@@ -551,7 +553,6 @@ class FxEngine {
           }
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
         } else {
           ctx.beginPath();
           ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
@@ -559,8 +560,6 @@ class FxEngine {
         }
         ctx.restore();
       }
-
-      ctx.restore();
 
       if (this.particles.length > 0) {
         this.rafId = requestAnimationFrame(tick);

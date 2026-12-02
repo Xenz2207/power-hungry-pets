@@ -57,8 +57,8 @@ body.in-game-mode #app {
 .uno-turn-ring svg {
   width: 100%;
   height: 100%;
-  animation: unoRingSpin 26s linear infinite;
-  filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.45));
+  will-change: transform;
+  animation: unoRingSpin 28s linear infinite;
 }
 @keyframes unoRingSpin {
   from { transform: rotate(0deg); }
@@ -84,15 +84,14 @@ body.in-game-mode #app {
   gap: 6px;
   padding: 5px 12px 5px 8px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.88);
   border: 2.5px solid #FACC15;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   color: #FEF08A;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  backdrop-filter: blur(6px);
 }
 .uno-hud-chip {
   display: inline-flex;
@@ -198,12 +197,12 @@ body.in-game-mode #app {
   gap: 8px;
   padding: 8px 10px;
   border-radius: 20px;
-  background: var(--seat-bg, rgba(30, 41, 59, 0.45));
+  background: var(--seat-bg, rgba(30, 41, 59, 0.72));
   border: 2.5px solid var(--seat-border, rgba(255, 255, 255, 0.45));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(6px);
-  transform: scale(var(--seat-scale));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transform: scale(var(--seat-scale)) translateZ(0);
   transform-origin: center center;
+  contain: layout style;
 }
 .uno-seat.side-right .uno-seat-core {
   flex-direction: row-reverse;
@@ -236,19 +235,16 @@ body.in-game-mode #app {
   display: block;
 }
 
-/* Active turn golden glow + animated countdown ring */
+/* Active turn golden glow (GPU transform-only pulse — zero box-shadow repaint!) */
 .uno-seat.active-turn .uno-avatar-frame {
   border-color: #FACC15;
-  transform: scale(1.07);
-  box-shadow:
-    0 0 0 4px rgba(250, 204, 21, 0.9),
-    0 0 26px rgba(250, 204, 21, 0.95),
-    0 6px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3.5px #FACC15, 0 0 18px rgba(250, 204, 21, 0.85);
+  will-change: transform;
   animation: turnPulse 1.4s ease-in-out infinite;
 }
 @keyframes turnPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.9), 0 0 22px rgba(250, 204, 21, 0.85), 0 6px 16px rgba(0,0,0,0.4); }
-  50%      { box-shadow: 0 0 0 7px rgba(254, 240, 138, 0.95), 0 0 38px rgba(250, 204, 21, 1), 0 6px 16px rgba(0,0,0,0.4); }
+  0%, 100% { transform: scale(1.03) translateZ(0); }
+  50%      { transform: scale(1.09) translateZ(0); }
 }
 
 .uno-countdown-svg {
@@ -708,10 +704,9 @@ body.in-game-mode #app {
   gap: 3px;
   padding: 8px 10px;
   border-radius: 22px;
-  background: var(--seat-bg, rgba(30, 41, 59, 0.5));
+  background: var(--seat-bg, rgba(30, 41, 59, 0.78));
   border: 2.5px solid var(--seat-border, rgba(255, 255, 255, 0.55));
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(6px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
 }
 .uno-self-avatar-box {
   position: relative;
@@ -777,9 +772,8 @@ body.in-game-mode #app {
   gap: 4px;
   padding: 5px 8px;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.42);
+  background: rgba(15, 23, 42, 0.72);
   border: 1.5px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(4px);
 }
 
 /* Center-bottom My Hand Fanned Stage */
