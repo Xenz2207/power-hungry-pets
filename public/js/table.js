@@ -146,14 +146,16 @@ export function renderUnoTable(room, viewerId, callbacks) {
   }
 
   const isMobile = window.innerWidth <= 760;
+  const useMobileStrip = isMobile && orderedOpponents.length >= 4;
   const seatCoords = computeOpponentSeats(orderedOpponents.length, isMobile);
   const densityClass = orderedOpponents.length >= 9 ? 'micro'
-    : orderedOpponents.length >= 5 ? 'compact'
+    : (orderedOpponents.length >= 5 || isMobile) ? 'compact'
     : '';
 
-  // 1. Render Opponents around ellipse (each player gets a distinct background color!)
+  // 1. Render Opponents around ellipse (or clean horizontal scroll strip on mobile when 4+ opponents!)
   const oppLayer = document.getElementById('uno-opponents-layer');
   if (oppLayer) {
+    oppLayer.classList.toggle('mobile-strip', useMobileStrip);
     oppLayer.innerHTML = orderedOpponents.map((p, idx) => {
       const pos = seatCoords[idx] || { left: 50, top: 16, side: 'top' };
       const isTurn = g.activePlayerId === p.id && g.phase !== 'round-over' && g.phase !== 'match-over';
@@ -177,11 +179,14 @@ export function renderUnoTable(room, viewerId, callbacks) {
       // Personal face-up played cards (last 6 shown compactly to prevent overflow)
       const visiblePlayed = p.playedCards.slice(-6);
       const playedHtml = visiblePlayed.map(c => renderCardMini(c.value)).join('');
+      const posStyle = useMobileStrip
+        ? `--seat-bg:${seatTheme.bg};--seat-border:${seatTheme.border};--seat-pill:${seatTheme.pill};`
+        : `left:${pos.left}%;top:${pos.top}%;--seat-bg:${seatTheme.bg};--seat-border:${seatTheme.border};--seat-pill:${seatTheme.pill};`;
 
       return `
         <div class="uno-seat side-${pos.side} ${densityClass} ${isTurn ? 'active-turn' : ''} ${p.eliminated ? 'eliminated' : ''} ${p.shielded ? 'shielded' : ''}"
              data-seat-id="${esc(p.id)}"
-             style="left:${pos.left}%;top:${pos.top}%;--seat-bg:${seatTheme.bg};--seat-border:${seatTheme.border};--seat-pill:${seatTheme.pill};">
+             style="${posStyle}">
           <div class="uno-seat-core">
             <div class="uno-avatar-wrap">
               <div class="uno-avatar-frame" style="background:${avBg.bg};border-color:${seatTheme.border};">

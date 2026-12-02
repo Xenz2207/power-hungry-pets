@@ -391,3 +391,13 @@
   .fx-duel-side .php-card--md { --card-w: 122px; }
   .fx-duel-vs-mid { font-size: 22px; }
 }
+
+@media (max-width: 440px) {
+  .fx-duel-stage { gap: 6px; }
+  .fx-duel-side { padding: 6px 7px; }
+  .fx-duel-side .php-card--md { --card-w: clamp(106px, 34vw, 126px); }
+  .fx-cinema-card-wrap .php-card--xl { --card-w: clamp(176px, 52vw, 210px); }
+  .fx-guess-banner { font-size: 13px; padding: 6px 12px; }
+  .fx-guess-result { font-size: 13.5px; padding: 5px 12px; }
+  .fx-slam-text { font-size: clamp(26px, 8vw, 38px); }
+}
