@@ -303,8 +303,16 @@ async function init() {
 
 function bindStaticEvents() {
   document.getElementById('brand-home').addEventListener('click', () => {
-    if (state.currentRoom) handleLeaveRoom();
+    if (state.currentRoom) confirmLeaveRoom();
     else switchView('portal');
+  });
+
+  // Warn before accidentally closing/refreshing tab while mid-game
+  window.addEventListener('beforeunload', e => {
+    if (state.view === 'game' && state.currentRoom) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   // Profile inputs
@@ -411,7 +419,7 @@ function bindStaticEvents() {
 
   // Lobby actions
   document.getElementById('btn-copy-invite').addEventListener('click', copyInviteLink);
-  document.getElementById('btn-leave-lobby').addEventListener('click', handleLeaveRoom);
+  document.getElementById('btn-leave-lobby').addEventListener('click', confirmLeaveRoom);
   document.getElementById('btn-add-bot').addEventListener('click', async () => {
     if (!state.currentRoom) return;
     try { await transport.addBot(state.currentRoom.code, state.player.id); }
@@ -566,13 +574,23 @@ function bindStaticEvents() {
     resizeT = setTimeout(() => renderGameView(), 120);
   });
 
-  document.getElementById('btn-game-return-lobby').addEventListener('click', async () => {
+  document.getElementById('btn-game-return-lobby').addEventListener('click', () => {
     if (!state.currentRoom) return;
+    audio.play('click');
     if (state.currentRoom.hostId === state.player.id) {
-      try { await transport.returnLobby(state.currentRoom.code, state.player.id); }
-      catch (e) { toast(e.message, 'error'); }
+      openConfirmActionModal(
+        '🏠 ต้องการกลับหน้า Lobby ไหม?',
+        `<p>คุณเป็นเจ้าของห้อง <strong>${esc(state.currentRoom.name)}</strong> (${esc(state.currentRoom.code)})</p>
+         <p class="panel-hint" style="margin-top:6px;">หากยืนยัน ผู้เล่นทุกคนในโต๊ะจะกลับไปยังหน้า Lobby เพื่อปรับตั้งค่าหรือเริ่มเกมใหม่</p>`,
+        'ยืนยันกลับ Lobby',
+        async () => {
+          closeModal('modal-action');
+          try { await transport.returnLobby(state.currentRoom.code, state.player.id); }
+          catch (e) { toast(e.message, 'error'); }
+        }
+      );
     } else {
-      handleLeaveRoom();
+      confirmLeaveRoom();
     }
   });
   document.getElementById('form-game-chat').addEventListener('submit', async e => {
@@ -1148,6 +1166,28 @@ function enterRoomSession(room) {
   });
 
   switchView(room.status === 'playing' ? 'game' : 'lobby');
+}
+
+function confirmLeaveRoom() {
+  const room = state.currentRoom;
+  if (!room) {
+    switchView('portal');
+    return;
+  }
+  audio.play('click');
+  const inGameNote = room.status === 'playing'
+    ? '<p class="panel-hint" style="margin-top:6px;color:#B91C1C;">⚠️ เกมกำลังดำเนินอยู่ หากออกตอนนี้คุณจะหลุดออกจากรอบนี้ทันที</p>'
+    : '<p class="panel-hint" style="margin-top:6px;">หากออกแล้วสามารถใช้รหัสห้องเข้าร่วมใหม่ได้ภายหลัง</p>';
+
+  openConfirmActionModal(
+    '🚪 ต้องการออกจากห้องไหม?',
+    `<p>คุณกำลังจะออกจากห้อง <strong>${esc(room.name)}</strong> (<span class="room-code-badge sm">${esc(room.code)}</span>)</p>${inGameNote}`,
+    'ยืนยันออกจากห้อง',
+    async () => {
+      closeModal('modal-action');
+      await handleLeaveRoom();
+    }
+  );
 }
 
 async function handleLeaveRoom() {
