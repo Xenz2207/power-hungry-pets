@@ -246,7 +246,12 @@ export function renderUnoTable(room, viewerId, callbacks) {
     }
   }
 
-  // 3. Center Last-Played Card Showcase (like the tilted yellow UNO 5 in center!)
+  // 3. Center Last-Played Card Showcase (clickable to open full Discard History!)
+  const totalPlayedCards = g.players.reduce((s, p) => s + (p.playedCards?.length || 0), 0)
+    + (g.faceUpRemoved?.length || 0);
+  const discardCountEl = document.getElementById('game-discard-count');
+  if (discardCountEl) discardCountEl.textContent = String(totalPlayedCards);
+
   const lastPlayedSlot = document.getElementById('uno-last-played-slot');
   if (lastPlayedSlot) {
     const lp = g.lastPlayed;
@@ -256,18 +261,20 @@ export function renderUnoTable(room, viewerId, callbacks) {
       const ghostRot1 = rot - 9;
       const ghostRot2 = rot + 8;
       lastPlayedSlot.innerHTML = `
-        <div class="uno-last-played-wrap" data-inspect-card="${lp.value}" style="transform:rotate(${rot}deg);" title="แตะเพื่อดูรายละเอียดไพ่ใบนี้">
+        <div class="uno-last-played-wrap" data-open-discard="1" style="transform:rotate(${rot}deg);" title="แตะเพื่อดูไพ่ทั้งหมดที่ลงทิ้งไปแล้วในรอบนี้">
           <div class="uno-last-played-ghost" style="transform:rotate(${ghostRot1}deg) translate(-5px, 4px);"></div>
           <div class="uno-last-played-ghost" style="transform:rotate(${ghostRot2}deg) translate(5px, 2px);"></div>
           ${renderCard(lp.value, { size: 'sm', showQuip: false })}
         </div>
-        <span class="uno-last-played-by">ล่าสุด: ${esc(lp.playerName)}</span>
+        <button type="button" class="uno-last-played-by uno-discard-trigger" data-open-discard="1">
+          📋 ดูไพ่ทิ้งทั้งหมด (${totalPlayedCards} ใบ)
+        </button>
       `;
     } else {
       lastPlayedSlot.innerHTML = `
-        <div class="uno-center-placeholder">
+        <div class="uno-center-placeholder" data-open-discard="1" style="cursor:pointer;" title="แตะเพื่อดูกองไพ่ที่ทิ้งแล้ว">
           <span style="font-size:28px;">🐾</span>
-          <span>รอบที่ ${g.round}<br/>พร้อมลุย!</span>
+          <span>รอบที่ ${g.round}<br/>${totalPlayedCards > 0 ? `ทิ้งแล้ว ${totalPlayedCards} ใบ` : 'พร้อมลุย!'}</span>
         </div>
       `;
     }
@@ -384,12 +391,20 @@ export function renderUnoTable(room, viewerId, callbacks) {
     }
   }
 
-  // Bind click-to-inspect on any public face-up card (played chips or center last played)
+  // Bind click-to-inspect on any public face-up card (played chips)
   document.querySelectorAll('#view-game [data-inspect-card]').forEach(el => {
     el.addEventListener('click', e => {
       e.stopPropagation();
       const v = Number(el.dataset.inspectCard);
       if (Number.isInteger(v)) callbacks.onInspectCard?.(v);
+    });
+  });
+
+  // Bind click on center discard stack to open full Discard History modal
+  document.querySelectorAll('#view-game [data-open-discard]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      callbacks.onOpenDiscard?.();
     });
   });
 }

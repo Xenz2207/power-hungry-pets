@@ -466,10 +466,18 @@ function bindStaticEvents() {
     document.getElementById('btn-game-return-lobby')?.click();
   });
 
-  // Card zoom inspector modal
+  // Card zoom inspector modal & Discard pile history modal
   document.getElementById('btn-close-inspect')?.addEventListener('click', () => closeModal('modal-inspect'));
   document.getElementById('modal-inspect')?.addEventListener('click', e => {
     if (e.target.id === 'modal-inspect') closeModal('modal-inspect');
+  });
+  document.getElementById('btn-open-discard')?.addEventListener('click', () => {
+    audio.play('click');
+    openDiscardHistoryModal();
+  });
+  document.getElementById('btn-close-discard')?.addEventListener('click', () => closeModal('modal-discard'));
+  document.getElementById('modal-discard')?.addEventListener('click', e => {
+    if (e.target.id === 'modal-discard') closeModal('modal-discard');
   });
 
   // Portal Quick Solo Bot controls
@@ -1312,11 +1320,20 @@ function renderGameView() {
     onInspectCard: (val) => {
       audio.play('click');
       openInspectCardModal(val);
+    },
+    onOpenDiscard: () => {
+      audio.play('click');
+      openDiscardHistoryModal();
     }
   });
 
   // Trigger state-diff animations, sound effects, & cinematic overlays!
   fx.onRoomUpdate(room, state.player.id);
+
+  // Live-refresh discard modal if user currently has it open
+  if (document.getElementById('modal-discard')?.classList.contains('open')) {
+    renderDiscardHistoryContent();
+  }
 
   const logBox = document.getElementById('game-log-list');
   if (logBox) {
@@ -1349,6 +1366,119 @@ function openInspectCardModal(value) {
     <p class="panel-hint" style="margin:0;text-align:center;">${esc(def.shortRule)}</p>
   `;
   openModal('modal-inspect');
+}
+
+function renderDiscardHistoryContent() {
+  const g = state.currentRoom?.game;
+  const titleEl = document.getElementById('modal-discard-title');
+  const body = document.getElementById('modal-discard-body');
+  if (!g || !body) return;
+
+  const counts = {};
+  let totalPlayed = 0;
+  for (const p of g.players) {
+    for (const c of p.playedCards || []) {
+      counts[c.value] = (counts[c.value] || 0) + 1;
+      totalPlayed++;
+    }
+  }
+  const removed2p = g.faceUpRemoved || [];
+  for (const c of removed2p) {
+    counts[c.value] = (counts[c.value] || 0) + 1;
+    totalPlayed++;
+  }
+
+  if (titleEl) {
+    titleEl.textContent = `📋 กองไพ่ที่ทิ้งแล้วทั้งหมด — รอบที่ ${g.round} (${totalPlayed} ใบ)`;
+  }
+
+  const summaryChips = CARD_VALUES_DESC
+    .filter(v => (counts[v] || 0) > 0)
+    .map(v => {
+      const def = CARDS[v];
+      const maxInDeck = g.combinedCounts?.[v] || def.defaultQty;
+      return `
+        <button type="button" class="discard-summary-chip" data-inspect-discard="${v}" style="--chip-col:${def.color};">
+          <span class="discard-chip-num">${v}</span>
+          <span>${esc(def.nameTh)}</span>
+          <strong>×${counts[v]}/${maxInDeck}</strong>
+        </button>
+      `;
+    }).join('');
+
+  const playersHtml = g.players.map(p => {
+    const cards = p.playedCards || [];
+    const maxVal = cards.length ? Math.max(...cards.map(c => c.value)) : null;
+    return `
+      <div class="discard-player-block ${p.eliminated ? 'eliminated' : ''}">
+        <div class="discard-player-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            ${renderAvatarSVG(p.avatar, 'xs')}
+            <strong>${esc(p.name)}${p.id === state.player.id ? ' (คุณ)' : ''}</strong>
+            ${p.eliminated ? '<span class="pill pill-red" style="font-size:11px;">💀 ตกรอบ</span>' : ''}
+            ${p.shielded ? '<span class="pill pill-info" style="font-size:11px;">🛡️ มีโล่</span>' : ''}
+          </div>
+          <span class="pill pill-paper" style="font-size:11.5px;">
+            ${cards.length} ใบ${maxVal !== null ? ` • สูงสุด [${maxVal}]` : ''}
+          </span>
+        </div>
+        <div class="discard-cards-row">
+          ${cards.length
+            ? cards.map((c, idx) => `
+                <div class="discard-card-cell" data-inspect-discard="${c.value}" title="ใบที่ ${idx + 1}: [${c.value}] ${esc(CARDS[c.value].nameTh)} (แตะเพื่อดูใบใหญ่)">
+                  <span class="discard-order-num">#${idx + 1}</span>
+                  ${renderCard(c.value, { size: 'xs', showQuip: false })}
+                </div>
+              `).join('')
+            : '<span class="panel-hint" style="font-size:12.5px;">ยังไม่ได้ทิ้งไพ่ในรอบนี้</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const removed2pHtml = removed2p.length ? `
+    <div class="discard-player-block">
+      <div class="discard-player-head">
+        <strong>🃏 ไพ่ที่คัดออกหงายหน้าตอนต้นรอบ (กติกา 2 ผู้เล่น)</strong>
+        <span class="pill pill-gold" style="font-size:11.5px;">${removed2p.length} ใบ</span>
+      </div>
+      <div class="discard-cards-row">
+        ${removed2p.map(c => `
+          <div class="discard-card-cell" data-inspect-discard="${c.value}">
+            ${renderCard(c.value, { size: 'xs', showQuip: false })}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  body.innerHTML = `
+    <div class="discard-summary-box">
+      <div class="field-label" style="margin-bottom:6px;">
+        สรุปไพ่ที่ออกไปแล้วในรอบนี้ (${totalPlayed} ใบ • แตะที่การ์ดหรือชื่อเพื่อดูรายละเอียด)
+      </div>
+      <div class="discard-summary-chips">
+        ${summaryChips || '<span class="panel-hint">ยังไม่มีไพ่ถูกทิ้งในรอบนี้</span>'}
+      </div>
+    </div>
+    <div class="discard-players-list">
+      ${playersHtml}
+      ${removed2pHtml}
+    </div>
+  `;
+
+  body.querySelectorAll('[data-inspect-discard]').forEach(el => {
+    el.addEventListener('click', () => {
+      audio.play('click');
+      openInspectCardModal(Number(el.dataset.inspectDiscard));
+    });
+  });
+}
+
+function openDiscardHistoryModal() {
+  if (!state.currentRoom?.game) return;
+  renderDiscardHistoryContent();
+  openModal('modal-discard');
 }
 
 function renderPlayableCardHTML(card, isPlayable) {

@@ -320,6 +320,7 @@
         <!-- Top-Right HUD: Tokens Goal + Quick Controls -->
         <div class="uno-hud-tr">
           <span class="uno-hud-chip gold" id="game-tokens-goal">🏆 เป้า 3</span>
+          <button type="button" id="btn-open-discard" class="uno-icon-btn" title="ดูไพ่ทั้งหมดที่ถูกทิ้ง/หงายแล้วในรอบนี้">📋 กองทิ้ง (<span id="game-discard-count">0</span>)</button>
           <button type="button" id="btn-open-tracker" class="uno-icon-btn gold" title="เปิดตารางนับไพ่ที่เหลือ">📊 นับไพ่</button>
           <button type="button" id="btn-toggle-sidebar" class="uno-icon-btn" title="เปิดบันทึกเกมและแชท">💬 แชท/บันทึก</button>
           <a href="./manual.html" target="_blank" class="uno-icon-btn uno-hide-mobile" title="เปิดคู่มือสอนเล่นในแท็บใหม่">📖 คู่มือ</a>
@@ -432,6 +433,17 @@
           <button id="btn-close-inspect" class="btn btn-paper btn-xs">✕</button>
         </div>
         <div id="modal-inspect-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: DISCARD PILE HISTORY (all played / face-up cards in current round) -->
+    <div id="modal-discard" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box modal-lg">
+        <div class="modal-head">
+          <h3 id="modal-discard-title" class="panel-title">📋 กองไพ่ที่ทิ้งแล้วทั้งหมด</h3>
+          <button id="btn-close-discard" class="btn btn-paper btn-xs">✕ ปิด</button>
+        </div>
+        <div id="modal-discard-body"></div>
       </div>
     </div>
 
