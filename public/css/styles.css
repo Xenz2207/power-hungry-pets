@@ -1936,3 +1936,13 @@ button, input, select {
   align-items: center;
   gap: 6px;
 }
+
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2.5px solid #18120F;
+  box-shadow: 0 2px 0 #18120F;
+  object-fit: cover;
+  flex-shrink: 0;
+}

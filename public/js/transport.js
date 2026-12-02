@@ -116,36 +116,61 @@ class LocalFallbackStore {
   }
 }
 
+const CLOUDFLARE_API_BASE = 'https://power-hungry-pets.xenz-wora.workers.dev';
+
 export class GameTransport {
   constructor() {
     this.mode = 'detecting'; // 'server' | 'local'
+    this.serverKind = 'local';
+    this.apiBase = '';
     this.local = null;
     this.lobbySource = null;
     this.roomSource = null;
   }
 
+  _url(path) {
+    return `${this.apiBase}${path}`;
+  }
+
+  async _probe(base) {
+    try {
+      const res = await fetch(`${base}/api/health`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data?.ok) return data;
+      }
+    } catch {}
+    return null;
+  }
+
   async init() {
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-      try {
-        const res = await fetch('/api/health', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          this.mode = 'server';
-          this.serverKind = data.mode || 'server';
-          return this.serverKind;
-        }
-      } catch {
-        // Fall through to local mode
+      // 1. Prefer same-origin backend (Cloudflare Workers or local Node server.js)
+      const localHealth = await this._probe('');
+      if (localHealth) {
+        this.mode = 'server';
+        this.apiBase = '';
+        this.serverKind = localHealth.mode || 'server';
+        return this.serverKind;
+      }
+      // 2. Static host (e.g. Vercel frontend) -> connect automatically to Cloudflare Durable Objects backend!
+      const cfHealth = await this._probe(CLOUDFLARE_API_BASE);
+      if (cfHealth) {
+        this.mode = 'server';
+        this.apiBase = CLOUDFLARE_API_BASE;
+        this.serverKind = cfHealth.mode || 'cloudflare';
+        return this.serverKind;
       }
     }
     this.mode = 'local';
+    this.apiBase = '';
     this.serverKind = 'local';
     this.local = new LocalFallbackStore();
     return this.mode;
   }
 
   async _post(url, body) {
-    const res = await fetch(url, {
+    const res = await fetch(this._url(url), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -159,7 +184,7 @@ export class GameTransport {
 
   async listRooms() {
     if (this.mode === 'server') {
-      const res = await fetch('/api/rooms', { cache: 'no-store' });
+      const res = await fetch(this._url('/api/rooms'), { cache: 'no-store' });
       const data = await res.json();
       return data.rooms || [];
     }
@@ -169,7 +194,7 @@ export class GameTransport {
   subscribeLobby(cb) {
     this.unsubscribeLobby();
     if (this.mode === 'server') {
-      const es = new EventSource('/api/lobby/stream');
+      const es = new EventSource(this._url('/api/lobby/stream'));
       es.onmessage = ev => {
         try {
           const msg = JSON.parse(ev.data);
@@ -195,7 +220,7 @@ export class GameTransport {
     this.unsubscribeRoom();
     const normCode = code.toUpperCase();
     if (this.mode === 'server') {
-      const es = new EventSource(`/api/rooms/${encodeURIComponent(normCode)}/stream?playerId=${encodeURIComponent(playerId)}`);
+      const es = new EventSource(this._url(`/api/rooms/${encodeURIComponent(normCode)}/stream?playerId=${encodeURIComponent(playerId)}`));
       es.onmessage = ev => {
         try {
           const msg = JSON.parse(ev.data);

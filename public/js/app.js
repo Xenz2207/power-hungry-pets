@@ -242,6 +242,10 @@ function syncAudioUI() {
 // INITIALIZATION
 // =========================================================
 async function init() {
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   const mode = await transport.init();
   const pill = document.getElementById('connection-pill');
   if (mode === 'cloudflare') {
