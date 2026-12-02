@@ -1,0 +1,5 @@
+assets/cards/src
+assets/cards/src/*
+.gitignore
+.vercel
+.vercel/*

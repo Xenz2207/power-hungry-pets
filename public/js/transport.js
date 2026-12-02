@@ -129,14 +129,17 @@ export class GameTransport {
       try {
         const res = await fetch('/api/health', { cache: 'no-store' });
         if (res.ok) {
+          const data = await res.json().catch(() => ({}));
           this.mode = 'server';
-          return this.mode;
+          this.serverKind = data.mode || 'server';
+          return this.serverKind;
         }
       } catch {
         // Fall through to local mode
       }
     }
     this.mode = 'local';
+    this.serverKind = 'local';
     this.local = new LocalFallbackStore();
     return this.mode;
   }

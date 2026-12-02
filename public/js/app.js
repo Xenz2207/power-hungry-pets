@@ -244,7 +244,10 @@ function syncAudioUI() {
 async function init() {
   const mode = await transport.init();
   const pill = document.getElementById('connection-pill');
-  if (mode === 'server') {
+  if (mode === 'cloudflare') {
+    pill.textContent = '☁️ Cloudflare Online';
+    pill.className = 'pill pill-green hide-xs';
+  } else if (mode === 'server') {
     pill.textContent = '🟢 Online Server';
     pill.className = 'pill pill-green hide-xs';
   } else {
