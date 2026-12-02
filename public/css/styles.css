@@ -2056,3 +2056,147 @@ html, body {
     max-height: 46dvh;
   }
 }
+
+
+/* =========================================================
+   STRICT NO-OVERFLOW FIX FOR CREATE ROOM & AVATAR ON 360PX
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+.view, .comic-panel, .create-layout, .create-main, .stack-summary-panel,
+.profile-panel, .rooms-panel, .lobby-grid, .avatar-customizer,
+.av-cust-top, .av-cust-rows, .av-cust-row, .hero-copy {
+  min-width: 0;
+  max-width: 100%;
+}
+.text-input, select.text-input, input[type="range"].comic-range {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .comic-panel {
+    padding: 12px !important;
+    border-radius: 14px;
+  }
+  .view-nav-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .view-heading {
+    font-size: 18px !important;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  /* Avatar Customizer fit cleanly inside 360px */
+  .avatar-customizer {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .av-cust-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .av-cust-preview .php-pet-avatar.xl {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+  }
+  .av-cust-rows {
+    width: 100%;
+    gap: 6px;
+  }
+  .av-cust-row {
+    width: 100%;
+    gap: 4px;
+  }
+  .av-cust-lbl {
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .av-cust-stepper {
+    flex-shrink: 0;
+    padding: 2px 3px;
+  }
+  .av-step-name {
+    min-width: 66px;
+    max-width: 94px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .av-cust-bg-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .av-bg-swatches {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .av-rand-btn {
+    align-self: flex-end;
+  }
+
+  /* Create Room strict 1-col fit on 360px */
+  .deck-grid,
+  .rooms-grid,
+  .segmented {
+    grid-template-columns: 1fr !important;
+  }
+  .seg-btn {
+    text-align: left;
+    padding: 9px 10px;
+  }
+  .toggle-chip {
+    font-size: 12.5px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .hero-deck-stepper-info .panel-title {
+    font-size: 16px;
+  }
+  .big-step-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  .big-step-num {
+    font-size: 24px;
+  }
+  .advanced-deck-details summary {
+    font-size: 12.5px;
+    line-height: 1.35;
+    padding: 10px 12px;
+    word-break: break-word;
+  }
+  .advanced-deck-inner {
+    padding: 10px;
+  }
+  .stack-visual-stage {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 10px 6px;
+  }
+  .stack-stats {
+    gap: 6px;
+  }
+  .stat-box {
+    padding: 8px 4px;
+    min-width: 0;
+  }
+  .stat-num {
+    font-size: 20px;
+  }
+  .stat-lbl {
+    font-size: 10.5px;
+  }
+  .mini-breakdown {
+    gap: 4px;
+  }
+}
