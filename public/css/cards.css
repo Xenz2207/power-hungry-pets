@@ -1,0 +1,491 @@
+/* =====================================================================
+   Power Hungry Pets — Full-Bleed Cartoon Card Component + Thai Fonts
+   ===================================================================== */
+@import url('../assets/fonts/fonts.css');
+
+:root {
+  --font-display: 'Mitr', 'Kanit', 'Leelawadee UI', 'Tahoma', sans-serif;
+  --font-body: 'Sarabun', 'IBM Plex Sans Thai', 'Leelawadee UI', 'Tahoma', sans-serif;
+}
+
+/* Override base typography with our crisp local Thai fonts */
+body {
+  font-family: var(--font-body);
+}
+h1, h2, h3, h4, .brand-title, .panel-title, .view-heading, .btn, .room-code-badge, .stat-num {
+  font-family: var(--font-display);
+}
+
+/* ---------------------------------------------------------------------
+   FULL-BLEED CARD COMPONENT (.php-card)
+   Portrait 2:3 ratio (640 x 954), full-bleed Neon comic pet art
+   with crisp HTML Thai text overlays & safe-zone scrims.
+   --------------------------------------------------------------------- */
+.php-card {
+  --card-color: #D97706;
+  --card-accent: #92400E;
+  --card-bg: #FEF3C7;
+  --card-w: 178px;
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 640 / 954;
+  border-radius: 16px;
+  border: 3.5px solid #18120F;
+  box-shadow:
+    inset 0 0 0 3px var(--card-color),
+    0 6px 0 #18120F,
+    0 12px 22px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+  background: #1B1512;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  isolation: isolate;
+}
+
+/* Size variants */
+.php-card--xs { --card-w: 76px;  border-radius: 10px; border-width: 2.5px; box-shadow: inset 0 0 0 2px var(--card-color), 0 3px 0 #18120F; }
+.php-card--sm { --card-w: 122px; border-radius: 13px; border-width: 3px;   box-shadow: inset 0 0 0 2.5px var(--card-color), 0 4px 0 #18120F, 0 8px 14px rgba(0,0,0,0.28); }
+.php-card--md { --card-w: 176px; }
+.php-card--lg { --card-w: 214px; border-radius: 18px; border-width: 4px;   box-shadow: inset 0 0 0 3.5px var(--card-color), 0 7px 0 #18120F, 0 16px 28px rgba(0,0,0,0.42); }
+.php-card--xl { --card-w: 272px; border-radius: 22px; border-width: 4.5px; box-shadow: inset 0 0 0 4px var(--card-color), 0 10px 0 #18120F, 0 24px 48px rgba(0,0,0,0.55); }
+
+/* Glossy comic rim */
+.php-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 3px solid var(--card-color);
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+.php-card--xs::after { border-width: 2px; }
+
+/* Card Back */
+.php-card--back {
+  --card-color: #FACC15;
+  background: #991B1B;
+}
+.php-card-back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Full-bleed artwork layer */
+.php-card-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.php-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+
+/* Seamless comic SVG fallback (e.g. Royal Robovac card-0 until Neon retry) */
+.php-art-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--fb-sky, #475569);
+  overflow: hidden;
+}
+.php-art-fallback-burst {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--fb-ray, #94A3B8) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  opacity: 0.38;
+}
+.php-art-fallback-arc {
+  position: absolute;
+  top: -12%;
+  left: -18%;
+  width: 68%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--fb-floor, #0F172A);
+  opacity: 0.72;
+}
+.php-art-fallback-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: var(--fb-floor, #0F172A);
+  border-top: 3px solid #18120F;
+}
+.php-art-fallback-pet {
+  position: absolute;
+  inset: 14% 4% 24% 4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.php-fallback-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* Subtle dark safe-zone gradients for ultra-crisp Thai typography */
+.php-card-top-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26%;
+  background: linear-gradient(180deg, rgba(15, 10, 8, 0.78) 0%, rgba(15, 10, 8, 0.34) 55%, rgba(15, 10, 8, 0) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+.php-card-bottom-scrim {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(0deg, rgba(14, 10, 10, 0.96) 0%, rgba(14, 10, 10, 0.84) 58%, rgba(14, 10, 10, 0.22) 84%, rgba(14, 10, 10, 0) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Top-left big stroked comic number badge */
+.php-card-num {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 5;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 25%, #FFFBEB 0%, var(--card-color) 62%, var(--card-accent) 100%);
+  border: 3px solid #18120F;
+  box-shadow: 0 3px 0 #18120F, 0 4px 10px rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 1;
+  color: #FFFFFF;
+  -webkit-text-stroke: 1.5px #18120F;
+  text-shadow: 0 2px 0 #18120F, 1px 1px 0 #18120F;
+}
+
+/* Small mirrored number bottom-right */
+.php-card-num-mirror {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  z-index: 5;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+/* Top-right copy quantity chip (manual / gallery) */
+.php-card-qty {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #18120F;
+  border: 2px solid #18120F;
+  box-shadow: 0 2px 0 #18120F;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Top Thai + English name banner */
+.php-card-banner {
+  position: absolute;
+  top: 8px;
+  left: 52px;
+  right: 9px;
+  z-index: 4;
+  text-align: left;
+  pointer-events: none;
+}
+.php-card-name-th {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.12;
+  color: #FFFFFF;
+  text-shadow:
+    -1.4px -1.4px 0 #18120F,
+     1.4px -1.4px 0 #18120F,
+    -1.4px  1.4px 0 #18120F,
+     1.4px  1.4px 0 #18120F,
+     0      2.5px 4px rgba(0, 0, 0, 0.85);
+}
+.php-card-name-en {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #FDE68A;
+  text-shadow: 0 1.5px 2px #000;
+  margin-top: 1px;
+  opacity: 0.94;
+}
+
+/* Bottom Thai effect text & funny quip panel */
+.php-card-footer {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 9px;
+  z-index: 4;
+  padding: 6px 8px 6px;
+  border-radius: 10px;
+  background: rgba(18, 13, 12, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.php-card-rule {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.28;
+  color: #FFFDF7;
+  text-shadow: 0 1px 2px #000;
+}
+.php-card-quip {
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 9.5px;
+  line-height: 1.22;
+  font-style: italic;
+  color: #FDE047;
+  text-shadow: 0 1px 2px #000;
+}
+
+.php-card-deck-tag {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(24, 18, 15, 0.86);
+  color: #FDE047;
+  border: 1.5px solid #FACC15;
+  font-family: var(--font-display);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Size typography adjustments */
+.php-card--xs .php-card-num { min-width: 24px; height: 24px; font-size: 14px; top: 4px; left: 4px; border-width: 2px; border-radius: 7px; -webkit-text-stroke: 1px #18120F; }
+.php-card--xs .php-card-banner { top: 4px; left: 31px; right: 4px; }
+.php-card--xs .php-card-name-th { font-size: 8.5px; }
+.php-card--xs .php-card-name-en, .php-card--xs .php-card-footer, .php-card--xs .php-card-num-mirror { display: none; }
+
+.php-card--sm .php-card-num { min-width: 29px; height: 29px; font-size: 17px; top: 5px; left: 5px; border-width: 2.5px; border-radius: 9px; }
+.php-card--sm .php-card-banner { top: 5px; left: 38px; right: 5px; }
+.php-card--sm .php-card-name-th { font-size: 10.5px; }
+.php-card--sm .php-card-name-en { font-size: 8px; }
+.php-card--sm .php-card-footer { left: 5px; right: 5px; bottom: 6px; padding: 4px 5px; }
+.php-card--sm .php-card-rule { font-size: 8.8px; line-height: 1.22; }
+.php-card--sm .php-card-quip { display: none; }
+.php-card--sm .php-card-num-mirror { font-size: 10px; right: 5px; bottom: 3px; }
+
+.php-card--lg .php-card-num { min-width: 44px; height: 44px; font-size: 27px; top: 8px; left: 9px; border-radius: 13px; }
+.php-card--lg .php-card-banner { top: 9px; left: 59px; right: 10px; }
+.php-card--lg .php-card-name-th { font-size: 16px; }
+.php-card--lg .php-card-name-en { font-size: 10.5px; }
+.php-card--lg .php-card-footer { left: 9px; right: 9px; bottom: 10px; padding: 7px 9px; border-radius: 11px; }
+.php-card--lg .php-card-rule { font-size: 12.2px; line-height: 1.3; }
+.php-card--lg .php-card-quip { font-size: 10.5px; }
+
+.php-card--xl .php-card-num { min-width: 54px; height: 54px; font-size: 34px; top: 10px; left: 10px; border-radius: 16px; border-width: 3.5px; }
+.php-card--xl .php-card-banner { top: 12px; left: 72px; right: 12px; }
+.php-card--xl .php-card-name-th { font-size: 20px; }
+.php-card--xl .php-card-name-en { font-size: 12px; }
+.php-card--xl .php-card-footer { left: 12px; right: 12px; bottom: 13px; padding: 10px 12px; border-radius: 13px; }
+.php-card--xl .php-card-rule { font-size: 14.5px; line-height: 1.35; }
+.php-card--xl .php-card-quip { font-size: 12px; margin-top: 4px; }
+.php-card--xl .php-card-num-mirror { font-size: 16px; }
+
+/* Playable & Glow states */
+.php-card--playable {
+  cursor: pointer;
+}
+.php-card--glow {
+  box-shadow:
+    inset 0 0 0 3.5px var(--card-color),
+    0 7px 0 #18120F,
+    0 0 24px rgba(250, 204, 21, 0.85),
+    0 0 42px rgba(250, 204, 21, 0.45);
+}
+.php-card--playable:hover {
+  transform: translateY(-20px) scale(1.06) rotate(0deg) !important;
+  z-index: 25 !important;
+  box-shadow:
+    inset 0 0 0 4px #FACC15,
+    0 12px 0 #18120F,
+    0 0 30px rgba(250, 204, 21, 0.95),
+    0 24px 36px rgba(0, 0, 0, 0.48);
+}
+.php-card--playable[data-card-value="10"]:hover {
+  box-shadow:
+    inset 0 0 0 4px #EF4444,
+    0 12px 0 #18120F,
+    0 0 32px rgba(239, 68, 68, 0.95),
+    0 24px 36px rgba(0, 0, 0, 0.48);
+}
+.php-card-play-ribbon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.92);
+  z-index: 7;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #18120F;
+  border: 2.5px solid #18120F;
+  box-shadow: 0 3px 0 #18120F;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.php-card--playable:hover .php-card-play-ribbon,
+.php-card--playable:focus-visible .php-card-play-ribbon {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.php-card--playable[data-card-value="10"] .php-card-play-ribbon {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+/* ---------------------------------------------------------------------
+   COMPACT PLAYED CARD CHIP (.php-mini-card) — for table played rows
+   --------------------------------------------------------------------- */
+.php-mini-card {
+  position: relative;
+  width: 42px;
+  height: 58px;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid #18120F;
+  box-shadow: 0 2px 0 #18120F, 0 3px 6px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  background: #18120F;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, z-index 0.15s ease;
+}
+.php-mini-card:hover {
+  transform: translateY(-6px) scale(1.18);
+  z-index: 20;
+}
+.php-mini-art-wrap {
+  position: absolute;
+  inset: 0;
+}
+.php-mini-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+}
+.php-mini-num {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: var(--card-color, #D97706);
+  border: 1.5px solid #18120F;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  text-shadow: 0 1px 0 #000;
+  z-index: 3;
+}
+.php-mini-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 2px 1px;
+  background: linear-gradient(0deg, rgba(0,0,0,0.92), rgba(0,0,0,0.45));
+  color: #FFF;
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 3;
+}
+
+/* ---------------------------------------------------------------------
+   GENERATED PET ART AVATAR (.php-pet-avatar)
+   --------------------------------------------------------------------- */
+.php-pet-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2.5px solid #18120F;
+  box-shadow: 0 2px 0 #18120F;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+}
+.php-pet-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+}
+.php-pet-avatar.xs { width: 32px; height: 32px; border-radius: 9px; border-width: 2px; }
+.php-pet-avatar.sm { width: 40px; height: 40px; border-radius: 11px; }
+.php-pet-avatar.md { width: 54px; height: 54px; border-radius: 14px; border-width: 3px; }
+.php-pet-avatar.lg { width: 68px; height: 68px; border-radius: 16px; border-width: 3px; }

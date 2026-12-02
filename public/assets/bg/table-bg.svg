@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Bright cheerful turquoise sky & sea gradient like UNO party world -->
+    <radialGradient id="oceanGrad" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="48%" stop-color="#0EA5E9"/>
+      <stop offset="82%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </radialGradient>
+    <!-- Ocean shore foam glow -->
+    <radialGradient id="shoreGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="68%" stop-color="#67E8F9" stop-opacity="0.72"/>
+      <stop offset="86%" stop-color="#22D3EE" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Lush 3D cartoon island grass -->
+    <radialGradient id="islandGrad" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#BEF264"/>
+      <stop offset="42%" stop-color="#84CC16"/>
+      <stop offset="78%" stop-color="#65A30D"/>
+      <stop offset="100%" stop-color="#4D7C0F"/>
+    </radialGradient>
+    <!-- Inner sunny arena highlight -->
+    <radialGradient id="arenaCore" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#D9F99D" stop-opacity="0.88"/>
+      <stop offset="70%" stop-color="#A3E635" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#65A30D" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Island underside 3D depth -->
+    <linearGradient id="cliffGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3F6212"/>
+      <stop offset="100%" stop-color="#1E3A1E"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0C4A6E" flood-opacity="0.45"/>
+    </filter>
+    <filter id="treeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="4" dy="8" stdDeviation="5" flood-color="#1A2E05" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Bright ocean/sky backdrop -->
+  <rect width="1920" height="1080" fill="url(#oceanGrad)"/>
+
+  <!-- Subtle sunlit water ripples -->
+  <g opacity="0.22" fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round">
+    <path d="M120,160 Q180,145 240,160"/>
+    <path d="M1600,190 Q1680,170 1760,190"/>
+    <path d="M90,820 Q160,802 230,820"/>
+    <path d="M1660,880 Q1740,860 1820,880"/>
+    <path d="M1480,110 Q1540,98 1600,110"/>
+  </g>
+
+  <!-- Fluffy cartoon clouds in corners -->
+  <g fill="#FFFFFF" opacity="0.72">
+    <g transform="translate(145,105)">
+      <circle cx="0" cy="20" r="42"/><circle cx="48" cy="8" r="54"/><circle cx="104" cy="22" r="40"/><rect x="0" y="20" width="104" height="42" rx="20"/>
+    </g>
+    <g transform="translate(1660,92)">
+      <circle cx="0" cy="22" r="38"/><circle cx="46" cy="8" r="50"/><circle cx="96" cy="20" r="36"/><rect x="0" y="20" width="96" height="38" rx="18"/>
+    </g>
+    <g transform="translate(80,940)" opacity="0.55">
+      <circle cx="0" cy="20" r="36"/><circle cx="44" cy="10" r="46"/><circle cx="90" cy="22" r="32"/>
+    </g>
+    <g transform="translate(1730,940)" opacity="0.55">
+      <circle cx="0" cy="20" r="36"/><circle cx="44" cy="10" r="48"/><circle cx="90" cy="22" r="34"/>
+    </g>
+  </g>
+
+  <!-- Turquoise shallow-water ring around island -->
+  <ellipse cx="960" cy="565" rx="860" ry="505" fill="url(#shoreGlow)"/>
+
+  <!-- 3D Island cliff lip (bottom depth) -->
+  <ellipse cx="960" cy="586" rx="760" ry="440" fill="url(#cliffGrad)" filter="url(#softShadow)"/>
+
+  <!-- Main sunlit grassy island platform -->
+  <ellipse cx="960" cy="548" rx="760" ry="435" fill="url(#islandGrad)" stroke="#3F6212" stroke-width="10"/>
+
+  <!-- Inner playing lawn ring (open & uncluttered center for cards!) -->
+  <ellipse cx="960" cy="542" rx="590" ry="335" fill="url(#arenaCore)"/>
+  <ellipse cx="960" cy="542" rx="535" ry="298" fill="none" stroke="#ECFCCB" stroke-width="7" stroke-dasharray="28 20" opacity="0.55"/>
+
+  <!-- Subtle embossed cartoon paw silhouette watermark in exact center -->
+  <g transform="translate(960,545)" fill="#65A30D" opacity="0.16">
+    <ellipse cx="0" cy="36" rx="76" ry="58"/>
+    <circle cx="-86" cy="-26" r="28"/>
+    <circle cx="-30" cy="-64" r="30"/>
+    <circle cx="30" cy="-64" r="30"/>
+    <circle cx="86" cy="-26" r="28"/>
+  </g>
+
+  <!-- Cute stylized cartoon decorations tucked around outer island rim -->
+  <!-- Top-left cat castle turret & pine bushes -->
+  <g filter="url(#treeShadow)">
+    <!-- Stylized pine trees top-left -->
+    <polygon points="365,180 325,260 405,260" fill="#22C55E" stroke="#14532D" stroke-width="6" stroke-linejoin="round"/>
+    <polygon points="425,148 380,242 470,242" fill="#16A34A" stroke="#14532D" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Cute red-roofed pet house top-center-left -->
+    <g transform="translate(530,118)">
+      <rect x="0" y="34" width="88" height="62" rx="8" fill="#FEF3C7" stroke="#451A03" stroke-width="6"/>
+      <polygon points="-12,40 44,-6 100,40" fill="#EF4444" stroke="#451A03" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M30,96 L30,62 A14,14 0 0 1 58,62 L58,96 Z" fill="#78350F" stroke="#451A03" stroke-width="5"/>
+    </g>
+    <!-- Fluffy round cartoon trees top-right -->
+    <circle cx="1450" cy="186" r="46" fill="#22C55E" stroke="#14532D" stroke-width="6"/>
+    <circle cx="1508" cy="214" r="36" fill="#4ADE80" stroke="#14532D" stroke-width="6"/>
+    <circle cx="1410" cy="224" r="32" fill="#16A34A" stroke="#14532D" stroke-width="6"/>
+    <!-- Cute golden cat scratching tower right edge -->
+    <g transform="translate(1612,420)">
+      <rect x="0" y="62" width="76" height="22" rx="8" fill="#F59E0B" stroke="#451A03" stroke-width="5"/>
+      <rect x="28" y="16" width="20" height="50" fill="#FDE68A" stroke="#451A03" stroke-width="5"/>
+      <ellipse cx="38" cy="14" rx="34" ry="14" fill="#FBBF24" stroke="#451A03" stroke-width="5"/>
+    </g>
+    <!-- Cute cartoon bushes & blocks bottom-right (nod to UNO blocks) -->
+    <circle cx="1590" cy="790" r="64" fill="#4ADE80" stroke="#14532D" stroke-width="6"/>
+    <circle cx="1655" cy="830" r="48" fill="#22C55E" stroke="#14532D" stroke-width="6"/>
+    <rect x="1488" y="852" width="66" height="66" rx="12" transform="rotate(14 1521 885)" fill="#84CC16" stroke="#14532D" stroke-width="6"/>
+    <!-- Cute cartoon bushes & sailboat left-bottom edge -->
+    <circle cx="290" cy="775" r="56" fill="#4ADE80" stroke="#14532D" stroke-width="6"/>
+    <circle cx="242" cy="820" r="40" fill="#22C55E" stroke="#14532D" stroke-width="6"/>
+    <!-- Tiny red sailboat on ocean left -->
+    <g transform="translate(115,675)">
+      <polygon points="0,30 58,30 46,48 12,48" fill="#FFFBEB" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="28,-12 28,28 54,28" fill="#EF4444" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="24,-4 24,28 4,28" fill="#FACC15" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+    <!-- Cute blue pet house bottom-left -->
+    <g transform="translate(360,845)">
+      <rect x="0" y="26" width="70" height="48" rx="8" fill="#E0F2FE" stroke="#1E3A8A" stroke-width="5"/>
+      <polygon points="-10,32 35,-4 80,32" fill="#3B82F6" stroke="#1E3A8A" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="35" cy="52" r="12" fill="#1E3A8A"/>
+    </g>
+    <!-- Stepping stones along inner garden edge -->
+    <g fill="#E2E8F0" stroke="#64748B" stroke-width="4" opacity="0.82">
+      <rect x="1150" y="810" width="68" height="32" rx="12" transform="rotate(-14 1184 826)"/>
+      <rect x="1238" y="782" width="52" height="26" rx="10" transform="rotate(-22 1264 795)"/>
+      <rect x="650" y="210" width="58" height="28" rx="10" transform="rotate(12 679 224)"/>
+    </g>
+  </g>
+</svg>

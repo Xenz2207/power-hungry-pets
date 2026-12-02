@@ -1,0 +1,10 @@
+{
+  "name": "power-hungry-pets",
+  "version": "1.0.0",
+  "description": "Power Hungry Pets (2024) Thai Online Web Game — UNO-style table, 1-5 multi-deck support, full-bleed comic pet cards, cinematic FX & audio",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/"
+  }
+}

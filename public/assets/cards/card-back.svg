@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 954" width="640" height="954">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="55%" stop-color="#C81E1E"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="innerFrame">
+      <rect x="28" y="28" width="584" height="898" rx="34"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer rich crimson base -->
+  <rect width="640" height="954" fill="#991B1B"/>
+  <rect x="18" y="18" width="604" height="918" rx="40" fill="#FACC15" stroke="#1A120E" stroke-width="10"/>
+  <rect x="28" y="28" width="584" height="898" rx="34" fill="url(#bgGrad)" stroke="#1A120E" stroke-width="8"/>
+
+  <!-- Sunburst rays clipped to inner frame -->
+  <g clip-path="url(#innerFrame)" opacity="0.28">
+    <g transform="translate(320,477)">
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(30)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(60)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(90)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(120)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(150)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(180)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(210)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(240)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(270)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(300)"/>
+      <polygon points="0,0 -90,-650 90,-650" fill="#FEF08A" transform="rotate(330)"/>
+    </g>
+  </g>
+
+  <!-- Inner ornamental dashed comic frame -->
+  <rect x="52" y="52" width="536" height="850" rx="24" fill="none" stroke="#FDE047" stroke-width="6" stroke-dasharray="18 12" opacity="0.85"/>
+
+  <!-- Center glowing halo -->
+  <circle cx="320" cy="477" r="245" fill="url(#centerGlow)"/>
+
+  <!-- Central comic medallion -->
+  <circle cx="320" cy="477" r="196" fill="#7F1D1D" stroke="#1A120E" stroke-width="14"/>
+  <circle cx="320" cy="477" r="176" fill="url(#goldGrad)" stroke="#1A120E" stroke-width="10"/>
+  <circle cx="320" cy="477" r="148" fill="#B91C1C" stroke="#1A120E" stroke-width="8"/>
+
+  <!-- Mischievous golden crown tilted on top of paw -->
+  <g transform="translate(320,378) rotate(-8)">
+    <path d="M-92,38 L-108,-46 L-44,-4 L0,-66 L44,-4 L108,-46 L92,38 Z"
+          fill="url(#goldGrad)" stroke="#1A120E" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="-94" y="28" width="188" height="30" rx="10" fill="#F59E0B" stroke="#1A120E" stroke-width="11"/>
+    <circle cx="-108" cy="-50" r="13" fill="#FEF08A" stroke="#1A120E" stroke-width="8"/>
+    <circle cx="0" cy="-72" r="16" fill="#FEF08A" stroke="#1A120E" stroke-width="8"/>
+    <circle cx="108" cy="-50" r="13" fill="#FEF08A" stroke="#1A120E" stroke-width="8"/>
+    <polygon points="0,-24 14,-6 0,12 -14,-6" fill="#EC4899" stroke="#1A120E" stroke-width="6"/>
+    <circle cx="-52" cy="43" r="9" fill="#38BDF8" stroke="#1A120E" stroke-width="5"/>
+    <circle cx="0" cy="43" r="9" fill="#4ADE80" stroke="#1A120E" stroke-width="5"/>
+    <circle cx="52" cy="43" r="9" fill="#38BDF8" stroke="#1A120E" stroke-width="5"/>
+  </g>
+
+  <!-- Cheeky chunky cat paw gripping underneath -->
+  <g transform="translate(320,526)">
+    <!-- Main pad -->
+    <path d="M-66,22 C-74,-34 -34,-66 0,-66 C34,-66 74,-34 66,22 C60,64 32,78 0,72 C-32,78 -60,64 -66,22 Z"
+          fill="#FFFBEB" stroke="#1A120E" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M-38,14 C-42,-16 -18,-36 0,-36 C18,-36 42,-16 38,14 C34,38 18,46 0,42 C-18,46 -34,38 -38,14 Z"
+          fill="#FB7185" stroke="#1A120E" stroke-width="8"/>
+    <!-- 4 Toe beans -->
+    <ellipse cx="-82" cy="-42" rx="26" ry="34" transform="rotate(-24 -82 -42)" fill="#FFFBEB" stroke="#1A120E" stroke-width="11"/>
+    <ellipse cx="-80" cy="-40" rx="12" ry="17" transform="rotate(-24 -80 -40)" fill="#FB7185"/>
+    <ellipse cx="-30" cy="-84" rx="26" ry="36" transform="rotate(-8 -30 -84)" fill="#FFFBEB" stroke="#1A120E" stroke-width="11"/>
+    <ellipse cx="-30" cy="-82" rx="12" ry="18" transform="rotate(-8 -30 -82)" fill="#FB7185"/>
+    <ellipse cx="30" cy="-84" rx="26" ry="36" transform="rotate(8 30 -84)" fill="#FFFBEB" stroke="#1A120E" stroke-width="11"/>
+    <ellipse cx="30" cy="-82" rx="12" ry="18" transform="rotate(8 30 -82)" fill="#FB7185"/>
+    <ellipse cx="82" cy="-42" rx="26" ry="34" transform="rotate(24 82 -42)" fill="#FFFBEB" stroke="#1A120E" stroke-width="11"/>
+    <ellipse cx="80" cy="-40" rx="12" ry="17" transform="rotate(24 80 -40)" fill="#FB7185"/>
+  </g>
+
+  <!-- Sparkle stars around center crest -->
+  <g fill="#FEF08A" stroke="#1A120E" stroke-width="5" stroke-linejoin="round">
+    <path d="M126,310 L138,336 L164,348 L138,360 L126,386 L114,360 L88,348 L114,336 Z"/>
+    <path d="M514,310 L526,336 L552,348 L526,360 L514,386 L502,360 L476,348 L502,336 Z"/>
+    <path d="M134,630 L143,650 L163,659 L143,668 L134,688 L125,668 L105,659 L125,650 Z"/>
+    <path d="M506,630 L515,650 L535,659 L515,668 L506,688 L497,668 L477,659 L497,650 Z"/>
+  </g>
+
+  <!-- Corner miniature paws (4 symmetrical corners) -->
+  <g fill="#FACC15" stroke="#1A120E" stroke-width="6">
+    <!-- Top-left -->
+    <g transform="translate(106,112) scale(0.75)">
+      <circle cx="0" cy="14" r="22"/>
+      <circle cx="-24" cy="-14" r="10"/>
+      <circle cx="-8" cy="-26" r="10"/>
+      <circle cx="10" cy="-26" r="10"/>
+      <circle cx="26" cy="-14" r="10"/>
+    </g>
+    <!-- Top-right -->
+    <g transform="translate(534,112) scale(0.75)">
+      <circle cx="0" cy="14" r="22"/>
+      <circle cx="-24" cy="-14" r="10"/>
+      <circle cx="-8" cy="-26" r="10"/>
+      <circle cx="10" cy="-26" r="10"/>
+      <circle cx="26" cy="-14" r="10"/>
+    </g>
+    <!-- Bottom-left -->
+    <g transform="translate(106,842) rotate(180) scale(0.75)">
+      <circle cx="0" cy="14" r="22"/>
+      <circle cx="-24" cy="-14" r="10"/>
+      <circle cx="-8" cy="-26" r="10"/>
+      <circle cx="10" cy="-26" r="10"/>
+      <circle cx="26" cy="-14" r="10"/>
+    </g>
+    <!-- Bottom-right -->
+    <g transform="translate(534,842) rotate(180) scale(0.75)">
+      <circle cx="0" cy="14" r="22"/>
+      <circle cx="-24" cy="-14" r="10"/>
+      <circle cx="-8" cy="-26" r="10"/>
+      <circle cx="10" cy="-26" r="10"/>
+      <circle cx="26" cy="-14" r="10"/>
+    </g>
+  </g>
+</svg>

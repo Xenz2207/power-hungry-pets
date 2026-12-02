@@ -1,0 +1,922 @@
+/* =====================================================================
+   Power Hungry Pets — UNO-Style Party Game Table UI
+   Landscape-first full-viewport arena + Mobile Portrait responsive
+   ===================================================================== */
+
+/* Hide portal topbar when inside live game table so UNO arena fills 100dvh */
+body.in-game-mode .topbar {
+  display: none !important;
+}
+body.in-game-mode {
+  overflow: hidden;
+  background: #0284C7;
+}
+body.in-game-mode #app {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  height: 100dvh;
+}
+
+#view-game.active {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+/* Main UNO Cartoon Garden World Backdrop */
+.uno-arena {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(190, 242, 100, 0.14) 0%, rgba(14, 165, 233, 0.12) 60%, rgba(3, 105, 161, 0.35) 100%),
+    url('../assets/bg/table-bg.svg') center center / cover no-repeat,
+    #0EA5E9;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Center subtle rotating golden clockwise turn-direction ring (UNO tribute) */
+.uno-turn-ring {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(50vw, 500px);
+  height: min(44vh, 360px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.72;
+}
+.uno-turn-ring svg {
+  width: 100%;
+  height: 100%;
+  animation: unoRingSpin 26s linear infinite;
+  filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.45));
+}
+@keyframes unoRingSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* =====================================================================
+   FLOATING CORNER HUDS (UNO layout)
+   ===================================================================== */
+.uno-hud-tl {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.uno-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 2.5px solid #FACC15;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.25);
+  color: #FEF08A;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+}
+.uno-hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.92);
+  border: 2.5px solid #18120F;
+  box-shadow: 0 3px 0 #18120F;
+  color: #18120F;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.uno-hud-chip.gold {
+  background: linear-gradient(180deg, #FEF08A, #FACC15);
+}
+.uno-hud-chip.dark {
+  background: rgba(15, 23, 42, 0.76);
+  color: #FFF;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.uno-hud-tr {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.uno-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 2.5px solid #18120F;
+  background: rgba(255, 251, 242, 0.94);
+  color: #18120F;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 #18120F;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+  text-decoration: none;
+}
+.uno-icon-btn:hover {
+  transform: translateY(-2px);
+  background: #FEF3C7;
+}
+.uno-icon-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #18120F;
+}
+.uno-icon-btn.gold {
+  background: linear-gradient(180deg, #FEF08A, #FACC15);
+}
+.uno-icon-btn.gear {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 21px;
+  background: linear-gradient(180deg, #FDE047, #F59E0B);
+  box-shadow: 0 4px 0 #18120F, 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* =====================================================================
+   OPPONENTS ELLIPSE LAYER
+   ===================================================================== */
+.uno-opponents-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.uno-seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: left 0.35s ease, top 0.35s ease, filter 0.3s ease;
+  --seat-scale: 1;
+}
+.uno-seat.compact { --seat-scale: 0.84; }
+.uno-seat.micro   { --seat-scale: 0.72; }
+
+.uno-seat-core {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transform: scale(var(--seat-scale));
+  transform-origin: center center;
+}
+.uno-seat.side-right .uno-seat-core {
+  flex-direction: row-reverse;
+}
+
+/* Rounded-square UNO avatar box */
+.uno-avatar-frame {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  border: 3.5px solid #FFFFFF;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.65), 0 10px 20px rgba(0, 0, 0, 0.32);
+  background: #FEF3C7;
+  overflow: visible;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.uno-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #18120F;
+}
+.uno-avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+}
+
+/* Active turn golden glow + animated countdown ring */
+.uno-seat.active-turn .uno-avatar-frame {
+  border-color: #FACC15;
+  transform: scale(1.07);
+  box-shadow:
+    0 0 0 4px rgba(250, 204, 21, 0.9),
+    0 0 26px rgba(250, 204, 21, 0.95),
+    0 6px 16px rgba(0, 0, 0, 0.4);
+  animation: turnPulse 1.4s ease-in-out infinite;
+}
+@keyframes turnPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.9), 0 0 22px rgba(250, 204, 21, 0.85), 0 6px 16px rgba(0,0,0,0.4); }
+  50%      { box-shadow: 0 0 0 7px rgba(254, 240, 138, 0.95), 0 0 38px rgba(250, 204, 21, 1), 0 6px 16px rgba(0,0,0,0.4); }
+}
+
+.uno-countdown-svg {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  pointer-events: none;
+  z-index: 6;
+}
+.uno-countdown-rect {
+  fill: none;
+  stroke: #FEF08A;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 310;
+  stroke-dashoffset: 0;
+  animation: unoCountdown 18s linear infinite;
+}
+@keyframes unoCountdown {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 310; }
+}
+
+/* Shell Shield translucent energy bubble around avatar */
+.uno-seat.shielded .uno-avatar-frame::after {
+  content: '🛡️';
+  position: absolute;
+  inset: -9px;
+  border-radius: 24px;
+  border: 3px solid #38BDF8;
+  background: radial-gradient(circle at 30% 25%, rgba(186, 230, 253, 0.42), rgba(14, 165, 233, 0.16));
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px;
+  font-size: 16px;
+  pointer-events: none;
+  z-index: 7;
+  animation: shieldPulse 2s ease-in-out infinite;
+}
+@keyframes shieldPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50%      { transform: scale(1.04); opacity: 1; }
+}
+
+/* Eliminated grey + big tilted skull stamp */
+.uno-seat.eliminated .uno-avatar-inner {
+  filter: grayscale(1) brightness(0.65);
+}
+.uno-elim-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.94);
+  border: 2.5px solid #FFFFFF;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+  z-index: 8;
+}
+
+/* Opponent Nameplate & Token Dots */
+.uno-nameplate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -6px;
+  z-index: 9;
+}
+.uno-seat-name {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+.uno-seat.active-turn .uno-seat-name {
+  background: #FACC15;
+  color: #18120F;
+  border-color: #18120F;
+  text-shadow: none;
+}
+.uno-seat-tokens {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.6);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* Opponent Fanned Card Backs (showing handCount = 1 or 2) */
+.uno-opp-fan {
+  display: flex;
+  align-items: center;
+  height: 62px;
+  padding: 0 4px;
+}
+.uno-opp-card-back {
+  width: 40px;
+  height: 58px;
+  border-radius: 7px;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 0 #18120F, 0 5px 10px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  background: #991B1B;
+  margin-left: -14px;
+  transition: transform 0.25s ease;
+}
+.uno-opp-card-back:first-child { margin-left: 0; }
+.uno-opp-card-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Opponent's personal face-up played cards strip (NO shared discard per PDF!) */
+.uno-seat-played {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 20px;
+  max-width: 196px;
+  flex-wrap: nowrap;
+  padding: 2px 4px;
+}
+.uno-seat-played .php-mini-card {
+  margin-left: -14px;
+}
+.uno-seat-played .php-mini-card:first-child {
+  margin-left: 0;
+}
+
+/* =====================================================================
+   CENTER ARENA: DRAW PILES + GRAVE CARD + LAST PLAYED SHOWCASE
+   ===================================================================== */
+.uno-center-stage {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.uno-center-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+/* Draw Pile Stack (1 merged stack or up to 5 split piles) */
+.uno-draw-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.uno-pile-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: default;
+  transition: transform 0.16s ease;
+}
+.uno-pile-btn.selectable {
+  cursor: pointer;
+}
+.uno-pile-btn.selectable:hover {
+  transform: translateY(-6px) scale(1.06);
+}
+
+/* Bouncing Golden Diamond Pointer (iconic UNO draw indicator!) */
+.uno-draw-diamond {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 36px;
+  pointer-events: none;
+  z-index: 10;
+  animation: diamondBounce 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.85));
+}
+@keyframes diamondBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-10px); }
+}
+
+.uno-pile-stack {
+  position: relative;
+  width: 82px;
+  height: 120px;
+}
+.uno-pile-layer {
+  position: absolute;
+  left: 0;
+  width: 82px;
+  height: 118px;
+  border-radius: 11px;
+  background: #FFFDF7;
+  border: 2px solid #18120F;
+}
+.uno-pile-top {
+  position: absolute;
+  left: 0;
+  width: 82px;
+  height: 118px;
+  border-radius: 11px;
+  border: 3px solid #18120F;
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4);
+  background: #991B1B;
+}
+.uno-pile-btn.selectable .uno-pile-top {
+  box-shadow: 0 0 0 3px #FACC15, 0 0 24px rgba(250, 204, 21, 0.95), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.uno-pile-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.uno-pile-count-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(24, 18, 15, 0.88);
+  border: 2.5px solid #FACC15;
+  color: #FEF08A;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.uno-pile-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.uno-pile-empty {
+  width: 82px;
+  height: 118px;
+  border-radius: 11px;
+  border: 2.5px dashed rgba(255, 255, 255, 0.6);
+  background: rgba(15, 23, 42, 0.25);
+  color: rgba(255, 255, 255, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Center Last-Played Card Showcase (like big UNO center card!) */
+.uno-last-played-slot {
+  position: relative;
+  min-width: 132px;
+  min-height: 184px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.uno-last-played-wrap {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.uno-last-played-wrap:hover {
+  transform: scale(1.09) rotate(0deg) !important;
+}
+.uno-last-played-ghost {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(255, 251, 242, 0.55);
+  border: 2.5px solid #18120F;
+  z-index: -1;
+}
+.uno-last-played-by {
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #FEF08A;
+  font-family: var(--font-display);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.uno-center-placeholder {
+  width: 122px;
+  height: 180px;
+  border-radius: 14px;
+  border: 3px dashed rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 13px;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  padding: 10px;
+}
+
+/* Set-Aside Grave Card + 2P Face-up Removed Cards */
+.uno-grave-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.uno-grave-cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.uno-grave-back {
+  position: relative;
+  width: 60px;
+  height: 88px;
+  border-radius: 9px;
+  border: 2.5px solid #18120F;
+  background: linear-gradient(155deg, #451A03, #78350F);
+  box-shadow: 0 4px 0 #18120F, 0 6px 12px rgba(0, 0, 0, 0.35);
+  color: #FEF08A;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  text-align: center;
+}
+.uno-grave-back.used {
+  opacity: 0.45;
+  border-style: dashed;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* Live Event Pill below center stage */
+.uno-event-pill {
+  pointer-events: auto;
+  max-width: min(560px, 88vw);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.95);
+  border: 2.5px solid #18120F;
+  box-shadow: 0 4px 0 #18120F, 0 8px 18px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+.uno-event-pill.elim { background: #FEE2E2; border-color: #991B1B; }
+.uno-event-pill.win  { background: #DCFCE7; border-color: #166534; }
+.uno-event-pill.swap { background: #FFEDD5; border-color: #9A3412; }
+.uno-event-pill strong {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  color: #18120F;
+}
+.uno-event-pill span {
+  font-size: 12.5px;
+  color: #3F3530;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   BOTTOM BAR: SETTINGS GEAR + MY AVATAR (LEFT) + MY FANNED HAND (CENTER)
+   ===================================================================== */
+.uno-bottom-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 18px 10px;
+  pointer-events: none;
+}
+
+/* Bottom-left corner: gear + glowing self avatar + played row */
+.uno-self-corner {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 28;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.uno-self-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.uno-self-avatar-box {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  border: 4px solid #FFFFFF;
+  background: #FEF3C7;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.7), 0 12px 24px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.uno-self-profile.my-turn .uno-self-avatar-box {
+  border-color: #FACC15;
+  box-shadow: 0 0 0 4px #FACC15, 0 0 30px rgba(250, 204, 21, 1), 0 8px 18px rgba(0, 0, 0, 0.45);
+  animation: turnPulse 1.4s ease-in-out infinite;
+}
+.uno-self-profile.eliminated .uno-avatar-inner {
+  filter: grayscale(1) brightness(0.6);
+}
+.uno-self-profile.shielded .uno-self-avatar-box::after {
+  content: '🛡️';
+  position: absolute;
+  inset: -9px;
+  border-radius: 26px;
+  border: 3px solid #38BDF8;
+  background: radial-gradient(circle at 30% 25%, rgba(186, 230, 253, 0.35), rgba(14, 165, 233, 0.14));
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.9);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px;
+  font-size: 17px;
+  pointer-events: none;
+}
+
+/* My played cards strip (bottom-right) */
+.uno-self-played-corner {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 26;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 280px;
+}
+.uno-self-played-label {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.76);
+  color: #FEF08A;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+}
+.uno-self-played-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(4px);
+}
+
+/* Center-bottom My Hand Fanned Stage */
+.uno-hand-stage {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+
+.uno-turn-banner {
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 2.5px solid rgba(255, 255, 255, 0.75);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.uno-turn-banner.my-turn {
+  background: linear-gradient(180deg, #FEF08A, #FACC15);
+  color: #18120F;
+  border-color: #18120F;
+  box-shadow: 0 3px 0 #18120F, 0 0 22px rgba(250, 204, 21, 0.9);
+  animation: bannerBob 1.3s ease-in-out infinite;
+}
+@keyframes bannerBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+.uno-hand-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 14px 4px;
+}
+.uno-hand-fan .php-card {
+  transform: rotate(var(--hand-tilt, 0deg)) translateY(var(--hand-lift, 0px));
+}
+
+/* =====================================================================
+   COLLAPSIBLE RIGHT LOG & CHAT DRAWER
+   ===================================================================== */
+.uno-drawer {
+  position: fixed;
+  top: 58px;
+  right: 12px;
+  bottom: 14px;
+  width: min(330px, 88vw);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(calc(100% + 28px));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.35);
+}
+.uno-drawer.open {
+  transform: translateX(0);
+}
+.uno-drawer .game-log-list,
+.uno-drawer .chat-messages {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+
+/* =====================================================================
+   MOBILE PORTRAIT RESPONSIVE (e.g. 414x896)
+   ===================================================================== */
+@media (max-width: 760px) {
+  .uno-hud-tl { top: 8px; left: 8px; gap: 5px; }
+  .uno-hud-tr { top: 8px; right: 8px; gap: 5px; }
+  .uno-timer-pill { font-size: 13px; padding: 4px 9px; }
+  .uno-hud-chip { font-size: 11px; padding: 4px 8px; }
+  .uno-icon-btn { height: 32px; padding: 0 8px; font-size: 11.5px; }
+  .uno-hide-mobile { display: none !important; }
+
+  .uno-turn-ring {
+    top: 43%;
+    width: 82vw;
+    height: 34vh;
+  }
+
+  .uno-avatar-frame { width: 54px; height: 54px; border-radius: 14px; border-width: 3px; }
+  .uno-opp-fan { height: 46px; }
+  .uno-opp-card-back { width: 29px; height: 42px; margin-left: -10px; }
+  .uno-seat-name { font-size: 10.5px; max-width: 96px; padding: 1px 7px; }
+  .uno-seat-played .php-mini-card { width: 32px; height: 44px; margin-left: -10px; }
+
+  .uno-center-stage {
+    top: 45%;
+    gap: 6px;
+  }
+  .uno-center-row { gap: 10px; }
+  .uno-pile-stack, .uno-pile-layer, .uno-pile-top, .uno-pile-empty { width: 64px; height: 92px; }
+  .uno-pile-count-badge { min-width: 28px; height: 28px; font-size: 14px; }
+  .uno-last-played-slot { min-width: 100px; min-height: 144px; }
+  .uno-last-played-slot .php-card--sm { --card-w: 98px; }
+  .uno-center-placeholder { width: 96px; height: 140px; font-size: 11px; }
+  .uno-grave-back { width: 48px; height: 70px; font-size: 9px; }
+
+  .uno-event-pill { padding: 4px 11px; max-width: 94vw; }
+  .uno-event-pill strong { font-size: 11.5px; }
+  .uno-event-pill span { font-size: 10.5px; }
+
+  .uno-bottom-dock { padding: 0 6px 8px; }
+  .uno-hand-stage { gap: 5px; }
+  .uno-turn-banner { font-size: 11.5px; padding: 3px 12px; }
+  .uno-hand-fan { gap: 8px; padding: 2px 6px; }
+  .uno-hand-fan .php-card--lg { --card-w: 148px; }
+  .uno-hand-fan .php-card--lg .php-card-num { min-width: 34px; height: 34px; font-size: 20px; top: 6px; left: 6px; }
+  .uno-hand-fan .php-card--lg .php-card-banner { top: 6px; left: 45px; right: 6px; }
+  .uno-hand-fan .php-card--lg .php-card-name-th { font-size: 12px; }
+  .uno-hand-fan .php-card--lg .php-card-name-en { font-size: 8.5px; }
+  .uno-hand-fan .php-card--lg .php-card-footer { left: 6px; right: 6px; bottom: 6px; padding: 4px 6px; }
+  .uno-hand-fan .php-card--lg .php-card-rule { font-size: 9.5px; line-height: 1.22; }
+  .uno-hand-fan .php-card--lg .php-card-quip { display: none; }
+
+  .uno-self-corner {
+    left: 8px;
+    bottom: 222px;
+    gap: 6px;
+  }
+  .uno-self-avatar-box { width: 52px; height: 52px; border-radius: 14px; border-width: 3px; }
+  .uno-icon-btn.gear { width: 36px; height: 36px; font-size: 17px; }
+
+  .uno-self-played-corner {
+    right: 8px;
+    bottom: 226px;
+    max-width: 170px;
+  }
+  .uno-self-played-row { padding: 3px 5px; gap: 3px; }
+  .uno-self-played-row .php-mini-card { width: 32px; height: 44px; }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .uno-turn-ring svg,
+  .uno-draw-diamond,
+  .uno-turn-banner.my-turn,
+  .uno-seat.active-turn .uno-avatar-frame,
+  .uno-self-profile.my-turn .uno-self-avatar-box,
+  .uno-countdown-rect {
+    animation: none !important;
+  }
+}

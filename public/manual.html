@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>คู่มือสอนเล่น &amp; รวมการ์ดทั้งหมด — Power Hungry Pets</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/cards.css" />
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.25), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(217, 35, 30, 0.14), transparent 38%),
+        var(--bg-cream, #FDF6E3);
+      color: var(--ink, #18120F);
+      padding-bottom: 60px;
+    }
+    .manual-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+    }
+    .manual-nav {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      background: rgba(255, 251, 242, 0.96);
+      border: 3px solid #18120F;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #18120F;
+      backdrop-filter: blur(6px);
+    }
+    .manual-nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .manual-hero {
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FFFBF2 58%, #FFE4E6 100%);
+      border: 3.5px solid #18120F;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 #18120F;
+    }
+    .manual-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 36px);
+      line-height: 1.15;
+    }
+    .manual-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .manual-section {
+      background: #FFFBF2;
+      border: 3px solid #18120F;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #18120F;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .manual-section h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .rule-box {
+      background: #FFF7E0;
+      border: 2.5px solid #18120F;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .rule-box h3 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+    }
+    .rule-box p, .rule-box li {
+      font-size: 14.5px;
+      line-height: 1.6;
+      margin: 4px 0;
+    }
+    .rule-box ol, .rule-box ul {
+      padding-left: 20px;
+      margin: 6px 0 0;
+    }
+    .highlight-callout {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: #FEE2E2;
+      border: 2.5px solid #991B1B;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .highlight-callout.gold {
+      background: #FEF3C7;
+      border-color: #B45309;
+    }
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14.5px;
+    }
+    .token-table th, .token-table td {
+      border: 2px solid #18120F;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .token-table th {
+      background: #FDE68A;
+      font-family: var(--font-display);
+    }
+
+    /* Full 11-Card Illustrated Gallery */
+    .card-gallery-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 560px) {
+      .card-gallery-list { grid-template-columns: 1fr; }
+    }
+    .gallery-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 3px solid #18120F;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #18120F;
+    }
+    @media (max-width: 480px) {
+      .gallery-item { flex-direction: column; align-items: center; }
+    }
+    .gallery-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .gallery-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .gallery-num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 10px;
+      color: #FFF;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      border: 2.5px solid #18120F;
+      box-shadow: 0 2px 0 #18120F;
+    }
+    .gallery-qty-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FACC15;
+      border: 2px solid #18120F;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .gallery-name-th {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .gallery-name-en {
+      font-size: 13px;
+      color: #6B5E57;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .gallery-rule {
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+    .gallery-guide-note {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4B3E36;
+      background: #FEF9C3;
+      border-left: 4px solid #CA8A04;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #18120F;
+      color: #FEF08A;
+      font-family: var(--font-display);
+      font-size: 15px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="manual-wrap">
+    <nav class="manual-nav">
+      <a href="./index.html" class="btn btn-red btn-sm" style="text-decoration:none;">← กลับไปหน้าเล่นเกม</a>
+      <div class="manual-nav-links">
+        <a href="#sec-setup" class="btn btn-paper btn-xs" style="text-decoration:none;">⚙️ การเตรียมเล่น</a>
+        <a href="#sec-turn" class="btn btn-paper btn-xs" style="text-decoration:none;">🃏 ขั้นตอนการเล่น</a>
+        <a href="#sec-win" class="btn btn-paper btn-xs" style="text-decoration:none;">🏆 การตัดสินชนะ</a>
+        <a href="#sec-multideck" class="btn btn-paper btn-xs" style="text-decoration:none;">📚 โหมดหลายกอง</a>
+        <a href="#sec-cards" class="btn btn-gold btn-xs" style="text-decoration:none;">🐾 การ์ดทั้ง 11 ชนิด (21 ใบ)</a>
+      </div>
+    </nav>
+
+    <header class="manual-hero">
+      <h1>👑 คู่มือสอนเล่น Power Hungry Pets (ฉบับภาษาไทยสมบูรณ์)</h1>
+      <p style="font-size:16px;line-height:1.6;margin:0;">
+        เกมไพ่สัตว์เลี้ยงคลั่งอำนาจจาก <strong>Exploding Kittens® × Love Letter™ (2024)</strong>
+        เล่นง่าย เข้าใจไว แต่หักหลังกันมันส์สุดๆ! ในมือคุณจะมีไพ่เพียง <strong>1 ใบ</strong>
+        แต่ละใบมีตัวเลข <strong>0–10</strong> และความสามารถสุดปั่น — อยู่รอดจนจบตาพร้อมไพ่แต้มสูงสุดเพื่อคว้า <strong>Token</strong> ชนะเกม!
+      </p>
+      <div class="manual-badges">
+        <span class="pill pill-gold">👥 2–6 คน (สูงสุด 16 คนเมื่อเพิ่มกองไพ่)</span>
+        <span class="pill pill-paper">🃏 1 กองมาตรฐาน = 21 ใบ (11 ชนิด)</span>
+        <span class="pill pill-green">⏱️ ประมาณ 15 นาที/เกม</span>
+        <span class="pill pill-info">🏆 ใช้ Token 7 เหรียญ</span>
+      </div>
+    </header>
+
+    <section id="sec-setup" class="manual-section">
+      <h2>⚙️ 1. การเตรียมเล่น (Setup)</h2>
+      <div class="rule-grid-2">
+        <div class="rule-box">
+          <h3>ขั้นตอนเตรียมโต๊ะมาตรฐาน (3–6 คน)</h3>
+          <ol>
+            <li>วาง <strong>Token ทั้ง 7 เหรียญ</strong> ไว้กลางโต๊ะ</li>
+            <li>สับไพ่ทั้ง 21 ใบ แล้วแจกให้ผู้เล่นทุกคนคนละ <strong>1 ใบ</strong> (ดูได้คนเดียว ห้ามให้ใครเห็น!)</li>
+            <li>สุ่มหยิบไพ่ <strong>1 ใบ</strong> ออกจากกองมาวาง <strong>คว่ำหน้าไว้ข้างๆ ("หลุมลับ")</strong> โดยห้ามใครแอบดู เพื่อให้ทุกคนไม่รู้แน่ชัดว่าไพ่ใบไหนหายไปจากรอบนี้</li>
+            <li>วางไพ่ที่เหลือทั้งหมดคว่ำหน้ากลางโต๊ะเป็น <strong>กองจั่ว (Draw Pile)</strong></li>
+            <li>เลือกผู้เล่นคนแรก (ผู้ชนะรอบก่อนจะได้เริ่มก่อนในรอบถัดไป)</li>
+          </ol>
+        </div>
+        <div class="rule-box">
+          <h3>⚡ กติกาพิเศษสำหรับเล่น 2 คน (2-Player Game)</h3>
+          <p>
+            เมื่อเล่นกันแค่ 2 คน จะคัดไพ่ออกจากกองทั้งหมด <strong>3 ใบ</strong> แทน 1 ใบ:
+          </p>
+          <ul>
+            <li>วาง <strong>หงายหน้า 2 ใบ</strong> ไว้กลางโต๊ะให้ทั้งสองคนเห็น (ใช้ช่วยคำนวณไพ่ที่เหลือได้!)</li>
+            <li>วาง <strong>คว่ำหน้า 1 ใบ</strong> เป็นไพ่หลุมลับตามปกติ (ใช้ดู/สลับได้ด้วย <em>6 หมาขุดหลุมความลับ</em>)</li>
+          </ul>
+          <div class="highlight-callout gold">
+            💡 ระบบเกมออนไลน์จะจัดการแจกไพ่ คัดไพ่หลุมลับ และคัดไพ่ 2 ผู้เล่นให้อัตโนมัติทุกตา!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-turn" class="manual-section">
+      <h2>🃏 2. ขั้นตอนใน 1 เทิร์น (Taking Your Turn)</h2>
+      <div class="rule-grid-2">
+        <div class="rule-box">
+          <h3>ทำแค่ 4 ข้อแล้วจบเทิร์น (วนตามเข็มนาฬิกา)</h3>
+          <ol>
+            <li><strong>จั่วไพ่ 1 ใบ</strong> จากกองจั่วขึ้นมือ (ตอนนี้คุณจะมีไพ่ในมือ <strong>2 ใบ</strong>)</li>
+            <li><strong>เลือกเก็บ 1 ใบ</strong> ไว้ในมือ และ <strong>เลือกเล่นอีก 1 ใบ</strong> โดยวาง <strong>หงายหน้าไว้ตรงหน้าตัวเอง</strong></li>
+            <li><strong>ใช้ความสามารถ</strong> ของไพ่ใบที่เพิ่งวางหงายทันที!</li>
+            <li>จบเทิร์น ส่งต่อให้ผู้เล่นถัดไปตามเข็มนาฬิกา</li>
+          </ol>
+        </div>
+        <div class="rule-box">
+          <h3>⚠️ กฎสำคัญที่ต้องจำ!</h3>
+          <ul>
+            <li><strong>ไม่มีกองทิ้งรวม (No Shared Discard Pile):</strong> ไพ่ทุกใบที่แต่ละคนเล่นไปแล้วจะวาง <strong>หงายเรียงไว้ตรงหน้าคนนั้น</strong> เพื่อให้ทุกคนมองเห็นและนับไพ่ได้ (และใช้ตัดสิน Tie-breaker!)</li>
+            <li><strong>การตกรอบ (Elimination):</strong> หากถูกเอฟเฟกต์คัดออก ให้หงายไพ่ในมือไว้หน้าตัวเองทันที (<em>ไม่เกิดเอฟเฟกต์ของไพ่ใบนั้น</em>) และหยุดเล่นจนกว่าจะจบรอบ</li>
+            <li><strong>เคล็ดลับโปร:</strong> บางครั้งการยอมทิ้งไพ่แต้มสูงเพื่อใช้ความสามารถแรงๆ อาจช่วยให้คุณชนะรอบได้ดีกว่าเก็บแต้มสูงไว้เฉยๆ!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-win" class="manual-section">
+      <h2>🏆 3. การจบรอบ ตัดสินเสมอ และคว้าแชมป์</h2>
+      <div class="rule-grid-2">
+        <div class="rule-box">
+          <h3>จบรอบเมื่อไหร่ &amp; ใครได้ Token?</h3>
+          <ul>
+            <li><strong>เหลือรอดคนเดียว:</strong> หากผู้เล่นคนอื่นตกรอบหมด ผู้รอดชีวิตคนสุดท้ายชนะรอบทันที รับ <strong>+1 Token</strong></li>
+            <li><strong>กองจั่วหมด:</strong> เมื่อถึงคิวใครแล้วไม่มีไพ่เหลือให้จั่ว ทุกคนที่ยังรอดจะเปิดไพ่ในมือเทียบกัน <strong>คนถือแต้มสูงสุดชนะรอบ!</strong></li>
+            <li><strong>🤖 กฎพลิกล็อกหุ่นดูดฝุ่น (0):</strong> ตอนเปิดไพ่จบตา หากคุณถือ <strong>0 หุ่นดูดฝุ่นโค่นราชา</strong> และมีผู้เล่นอื่นที่รอดถือ <strong>10 ราชาแมว</strong> อยู่ <strong>คุณชนะรอบทันทีไม่ว่าใครจะถือเลขอะไร!</strong> (แต่ถ้าไม่มีใครถือ 10 เลย ไพ่ 0 จะแพ้ปกติ)</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h3>กรณีแต้มเท่ากัน (Ties) &amp; เป้าหมายชนะเกม</h3>
+          <p>
+            หากมีผู้เล่น 2 คนขึ้นไปถือไพ่แต้มสูงสุดเท่ากัน ให้ดู <strong>กองไพ่ที่หงายอยู่หน้าแต่ละคน</strong> — ใครมีไพ่หงายหน้าแต้มสูงสุดชนะรอบนี้!
+          </p>
+          <table class="token-table">
+            <thead>
+              <tr><th>จำนวนผู้เล่น</th><th>จำนวน Token ที่ต้องสะสมเพื่อชนะเกม</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>2 – 3 คน</strong></td><td>🏆🏆🏆 <strong>3 Tokens</strong></td></tr>
+              <tr><td><strong>4 – 6 คน</strong> (หรือมากกว่า)</td><td>🏆🏆 <strong>2 Tokens</strong> (ปรับแต่งเพิ่มได้ตอนสร้างห้อง)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-multideck" class="manual-section">
+      <h2>📚 4. โหมดพิเศษ: เลือกเล่นหลายกองไพ่ (1–5 กอง)</h2>
+      <p style="font-size:15px;line-height:1.6;margin:0 0 12px;">
+        ก่อนกดเริ่มเกม (ทั้งหน้า <strong>สร้างห้อง</strong>, <strong>Lobby</strong> และโหมด <strong>เล่นกับบอททันที</strong>)
+        คุณสามารถเลือกเพิ่มจำนวนกองไพ่ได้ตั้งแต่ <strong>1 กอง (21 ใบ)</strong> จนถึง <strong>5 กอง (105 ใบ)</strong> เพื่อความมันส์และความโกลาหลระดับปาร์ตี้ใหญ่!
+      </p>
+      <div class="rule-grid-2">
+        <div class="rule-box">
+          <h3>🗼 รวมกองสูง vs 📚 แยกหลายกองบนโต๊ะ</h3>
+          <ul>
+            <li><strong>รวมเป็นกองสูงเดียว (Merged):</strong> นำไพ่จากทุกกองมาสับรวมเป็นกองจั่วขนาดมหึมา จั่วต่อเนื่องได้ยาวๆ</li>
+            <li><strong>แยกหลายกองบนโต๊ะ (Split):</strong> วางแยกสูงสุด 5 กองกลางโต๊ะ ถึงตาคุณสามารถคลิกเลือกจั่วจากกองไหนก็ได้ (เช่น ผสม Classic + Chaos + Blitz!)</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h3>จำนวนผู้เล่น &amp; ปฏิสัมพันธ์เมื่อมีหลายกอง</h3>
+          <ul>
+            <li>1 กอง = สูงสุด 6 คน • 2 กอง = 10 คน • 3 กอง = 14 คน • 4–5 กอง = <strong>16 คน!</strong></li>
+            <li>เมื่อมี <strong>ราชาแมว (10)</strong> หรือ <strong>หุ่นดูดฝุ่น (0)</strong> หลายใบในเกม: <em>9 Not A Pet!</em> จะแย่งราชาแมวจากคนแรกตามเข็มนาฬิกาที่ถืออยู่ (และไม่ติดโล่) และตอน Showdown หากมีคนถือ 10 อยู่ ผู้ถือ 0 จะพลิกล็อกชนะ (หากถือ 0 หลายคน ตัดสินด้วย Tie-breaker!)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-cards" class="manual-section">
+      <h2>🐾 5. แกลเลอรีการ์ดทั้งหมด 11 ชนิด (ครบ 21 ใบ / 1 กองมาตรฐาน)</h2>
+      <p class="panel-hint" style="margin:0 0 6px;">
+        ตารางอ้างอิงฉบับสมบูรณ์ตามคู่มือ <code>EK_Power-Hunger-Pets_Instructions_2024.pdf</code> — แสดงภาพการ์ดจริง เลขแต้ม จำนวนใบ และคำอธิบายเอฟเฟกต์ละเอียดครบทุกใบ
+      </p>
+      <div class="summary-strip" id="manual-card-summary">
+        <span>🃏 รวมทั้งหมด 11 ชนิด • 21 ใบต่อ 1 กองมาตรฐาน</span>
+        <span>เรียงจากแต้มสูงสุด 10 → 0</span>
+      </div>
+      <div id="manual-gallery" class="card-gallery-list"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { CARDS, CARD_VALUES_DESC } from './js/decks.js';
+    import { renderCard } from './js/cardview.js';
+
+    const FIELD_GUIDE_NOTES = {
+      10: 'ห้ามวางหงายหน้าตัวเองไม่ว่าด้วยกรณีใด (ทั้งเลือกทิ้งเอง หรือถูก 5 งูจอมเวทบังคับทิ้ง) หากวางลงเมื่อไหร่ ตกรอบทันที!',
+      9:  'หากไม่มีใครถือราชาแมว (10) หรือคุณถือราชาแมวเอง หรือคนถือราชาแมวกำลังติดโล่ (4) — ไพ่ใบนี้จะไม่มีผลใดๆ',
+      8:  'หากผู้เล่นอื่นที่ยังรอดทุกคนกำลังติดโล่ (4) อยู่ ไพ่ใบนี้จะถูกวางโดยไม่มีผล',
+      7:  'ผู้เล่นที่กางโล่ (4) อยู่จะได้รับความคุ้มครอง ไม่ต้องคืนไพ่เข้ากองจั่ว และเก็บไพ่เดิมในมือไว้ได้!',
+      6:  'แอบดูไพ่หลุมลับได้คนเดียวห้ามให้ใครเห็น แล้วตัดสินใจว่าจะสลับกับไพ่ในมือหรือไม่ (หากไพ่หลุมลับถูกดึงไปใช้แล้ว จะไม่มีผล)',
+      5:  'ถ้าเป้าหมายถูกบังคับทิ้งราชาแมว (10) จะตกรอบทันที! และหากกองจั่วหมดพอดี เป้าหมายจะได้จั่วไพ่หลุมลับที่คว่ำพักไว้ตอนต้นรอบแทน',
+      4:  'ป้องกันผลจากไพ่ 1 (ปลาทอง), 3 (กระต่าย), 5 (งู), 7 (แมวคาเฟอีน), 8 (ปูเสฉวน) และ 9 (ไม่ใช่สัตว์เลี้ยง) จนกว่าจะถึงต้นเทิร์นถัดไปของคุณ',
+      3:  'แอบเทียบแต้มกันลับๆ เฉพาะ 2 คน — ใครแต้มน้อยกว่าต้องเปิดไพ่และตกรอบทันที ถ้าแต้มเท่ากันไม่มีใครตกรอบ (ทั้งคู่รู้แต้มกันและกัน)',
+      2:  'ห้ามแอบดูหรือสลับลำดับไพ่ใบอื่นในกอง! หากในกองจั่วเหลือแค่ 1 ใบให้แอบดูแล้ววางกลับ หากกองจั่วว่างเปล่าจะไม่มีผล',
+      1:  'ห้ามทายเลข 1! ถ้าทายถูกเป้าหมายตกรอบทันที แต่ถ้าทายผิดเป้าหมายแค่บอกว่าผิดและไม่ต้องเปิดเผยไพ่ในมือ',
+      0:  'หากทิ้งลงหน้าโต๊ะระหว่างเกมจะไม่มีเอฟเฟกต์ใดๆ พลังโค่นราชาแมวทำงานเฉพาะตอนเปิดไพ่ตัดสินเมื่อกองจั่วหมดเท่านั้น!'
+    };
+
+    const totalCards = CARD_VALUES_DESC.reduce((s, v) => s + CARDS[v].defaultQty, 0);
+    const summaryEl = document.getElementById('manual-card-summary');
+    summaryEl.innerHTML = `
+      <span>🃏 รวมทั้งหมด ${CARD_VALUES_DESC.length} ชนิด • <strong>${totalCards} ใบ</strong> ต่อ 1 กองมาตรฐาน</span>
+      <span>ใช้ได้ตั้งแต่ 1 ถึง 5 กอง (สูงสุด ${totalCards * 5} ใบ)</span>
+    `;
+
+    const gallery = document.getElementById('manual-gallery');
+    gallery.innerHTML = CARD_VALUES_DESC.map(v => {
+      const c = CARDS[v];
+      return `
+        <article class="gallery-item">
+          ${renderCard(v, { size: 'md', showQty: true, qty: c.defaultQty })}
+          <div class="gallery-info">
+            <div class="gallery-head">
+              <span class="gallery-num-pill" style="background:${c.color};">${c.value}</span>
+              <span class="gallery-qty-pill">มี ${c.defaultQty} ใบ / กอง</span>
+              <span class="pill pill-paper" style="font-size:12px;">${c.badge}</span>
+            </div>
+            <h3 class="gallery-name-th">${c.nameTh}</h3>
+            <div class="gallery-name-en">${c.name}</div>
+            <p class="gallery-rule">${c.shortRule}</p>
+            <div class="gallery-guide-note">
+              <strong>📌 รายละเอียด Field Guide:</strong> ${FIELD_GUIDE_NOTES[v]}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

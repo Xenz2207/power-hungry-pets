@@ -1,0 +1,23 @@
+{
+  "name": "Power Hungry Pets — เกมไพ่สัตว์เลี้ยงคลั่งอำนาจ",
+  "short_name": "Hungry Pets",
+  "description": "เกมไพ่ Power Hungry Pets ออนไลน์ภาษาไทย สไตล์โต๊ะเกม UNO เลือกเล่นได้ 1–5 กองไพ่ พร้อมภาพการ์ตูนปั่นๆ และเสียงเอฟเฟกต์สุดอลังการ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0EA5E9",
+  "theme_color": "#D9231E",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./assets/cards/card-10.jpg",
+      "sizes": "640x954",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./assets/cards/card-back.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

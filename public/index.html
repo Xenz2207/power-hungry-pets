@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Power Hungry Pets — เกมไพ่สัตว์เลี้ยงคลั่งอำนาจ (ออนไลน์ 1–5 กอง)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#D9231E" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/cards.css" />
+  <link rel="stylesheet" href="./css/table.css" />
+  <link rel="stylesheet" href="./css/fx.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top persistent header (Hidden automatically inside live UNO game table) -->
+    <header class="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="กลับหน้าแรก">
+        <span class="brand-crown">👑</span>
+        <div class="brand-text">
+          <span class="brand-title">POWER HUNGRY PETS</span>
+          <span class="brand-sub">เกมไพ่สัตว์เลี้ยงคลั่งอำนาจ • เลือกได้ 1–5 กอง</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connection-pill" class="pill pill-info hide-xs">กำลังเชื่อมต่อ...</span>
+        <button id="btn-topbar-mute" class="btn btn-paper btn-sm" title="เปิด/ปิดเสียงเพลงและเอฟเฟกต์">🔊</button>
+        <button id="btn-open-profile-modal" class="btn btn-paper btn-sm profile-chip-btn" title="เปลี่ยนชื่อเล่น &amp; อวาตาร์">
+          <span id="topbar-avatar"></span>
+          <span id="topbar-nickname" class="topbar-nickname">ผู้เล่น</span>
+        </button>
+        <button id="btn-open-tutorial" class="btn btn-gold btn-sm">🎓 วิธีเล่น</button>
+        <a href="./manual.html" class="btn btn-paper btn-sm" style="text-decoration:none;">📖 คู่มือเต็ม</a>
+        <button id="btn-open-rules" class="btn btn-paper btn-sm hide-xs">🃏 ไพ่ 0–10</button>
+      </div>
+    </header>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- VIEW 1: ONLINE PORTAL (Solo Bot Quick Play / Create / Join / Public Rooms) -->
+    <main id="view-portal" class="view active">
+      <section class="portal-hero">
+        <div class="hero-copy">
+          <div class="hero-card-showcase" id="hero-card-showcase" aria-hidden="true"></div>
+          <h1>หักหลัง ชิงบัลลังก์ราชาแมว!<br/>โต๊ะเกมสไตล์ UNO • เลือกได้ 1–5 กองไพ่</h1>
+          <p class="hero-lead">
+            เล่นออนไลน์ผ่านเว็บได้ทั้งคอมและมือถือ สร้างห้องชวนเพื่อนหรือดวลกับบอท AI ทันที
+            เลือกได้ตั้งแต่ <strong>1 กองแท้ (21 ใบ)</strong> จนถึง <strong>5 กองเดือด (105 ใบ)</strong>
+            พร้อมการ์ดการ์ตูนปั่นๆ เต็มใบ คัทซีนเอฟเฟกต์อลังการ และเสียงประกอบครบชุด!
+          </p>
+
+          <!-- Quick Solo Bot Play Strip with Deck Stepper -->
+          <div class="quick-solo-bar">
+            <div class="quick-solo-controls">
+              <div class="mini-stepper-group">
+                <span class="mini-stepper-lbl">🃏 กองไพ่</span>
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" id="solo-deck-minus">−</button>
+                  <span class="qty-val" id="solo-deck-val">1</span>
+                  <button type="button" class="qty-btn" id="solo-deck-plus">+</button>
+                </div>
+                <small id="solo-deck-meta">21 ใบ</small>
+              </div>
+              <div class="mini-stepper-group">
+                <span class="mini-stepper-lbl">🤖 บอท</span>
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" id="solo-bot-minus">−</button>
+                  <span class="qty-val" id="solo-bot-val">3</span>
+                  <button type="button" class="qty-btn" id="solo-bot-plus">+</button>
+                </div>
+                <small id="solo-bot-meta">4 คน</small>
+              </div>
+            </div>
+            <button id="btn-quick-solo" class="btn btn-gold btn-lg">⚡ เล่นกับบอททันที!</button>
+          </div>
+
+          <div class="hero-cta-row">
+            <button id="btn-go-create" class="btn btn-red btn-lg">➕ สร้างห้องออนไลน์</button>
+            <a href="./manual.html" class="btn btn-paper btn-lg" style="text-decoration:none;">📖 คู่มือ &amp; ดูการ์ดทั้งหมด</a>
+            <button id="btn-hero-tutorial" class="btn btn-paper btn-lg">🎓 สอนเล่น 30 วิ</button>
+          </div>
+
+          <form id="form-quick-join" class="quick-join-form">
+            <input id="input-join-code" type="text" maxlength="10" placeholder="ใส่รหัสห้องเพื่อน เช่น PET-4A8K" aria-label="รหัสห้อง" />
+            <button type="submit" class="btn btn-gold">เข้าร่วมห้อง</button>
+          </form>
+        </div>
+
+        <!-- Profile Card: Nickname + Generated Pet Avatars -->
+        <aside class="comic-panel profile-panel">
+          <div class="panel-head-row" style="margin-bottom:8px;">
+            <h2 class="panel-title">ชื่อเล่น &amp; อวาตาร์ของคุณ</h2>
+            <button id="btn-random-name" type="button" class="btn btn-gold btn-xs">🎲 สุ่มชื่อปั่นๆ</button>
+          </div>
+          <label class="field-label" for="input-player-name">ชื่อเล่นที่แสดงบนโต๊ะ</label>
+          <input id="input-player-name" class="text-input" type="text" maxlength="20" placeholder="พิมพ์ชื่อเล่นของคุณ..." />
+          <div class="field-label" style="margin-top: 12px;">เลือกอวาตาร์สัตว์เลี้ยง</div>
+          <div id="avatar-picker" class="avatar-picker"></div>
+        </aside>
+      </section>
+
+      <!-- Open Public Rooms -->
+      <section class="comic-panel rooms-panel">
+        <div class="panel-head-row">
+          <div>
+            <h2 class="panel-title">ห้องออนไลน์ที่เปิดอยู่</h2>
+            <p class="panel-hint">กดเข้าร่วมเล่นกับเพื่อนหรือบอท AI ได้ทันที หรือส่งลิงก์/รหัสห้องให้เพื่อนเปิดบนมือถือเข้าโต๊ะเดียวกัน</p>
+          </div>
+          <button id="btn-refresh-rooms" class="btn btn-paper btn-sm">🔄 รีเฟรช</button>
+        </div>
+        <div id="public-rooms-list" class="rooms-grid"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: CREATE ROOM + PROMINENT 1-5 DECK STEPPER -->
+    <main id="view-create" class="view">
+      <div class="view-nav-row">
+        <button id="btn-back-portal" class="btn btn-paper btn-sm">← กลับ</button>
+        <h2 class="view-heading">สร้างห้องใหม่ &amp; เลือกจำนวนกองไพ่ (1–5 กอง)</h2>
+      </div>
+
+      <div class="create-layout">
+        <section class="comic-panel create-main">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="create-room-name">ชื่อห้อง</label>
+              <input id="create-room-name" class="text-input" type="text" maxlength="40" placeholder="เช่น โต๊ะแมวปั่น 3 กองเดือด!" />
+            </div>
+            <div class="visibility-box">
+              <label class="field-label">การมองเห็นห้อง</label>
+              <label class="toggle-chip">
+                <input id="create-is-public" type="checkbox" checked />
+                <span>เปิดเป็นห้องสาธารณะ (แสดงหน้า Lobby)</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="comic-divider" />
+
+          <!-- Prominent Big 1-5 Deck Count Stepper -->
+          <div class="hero-deck-stepper-card">
+            <div class="hero-deck-stepper-info">
+              <h3 class="panel-title">🃏 จำนวนกองไพ่ (เพิ่มความสนุกได้ 1–5 กอง!)</h3>
+              <p class="panel-hint" id="create-stepper-desc">1 กองมาตรฐาน (Classic 21) • รวม 21 ใบ • รองรับสูงสุด 6 คน</p>
+            </div>
+            <div class="big-stepper">
+              <button type="button" class="big-step-btn" id="create-deck-minus" aria-label="ลดจำนวนกองไพ่">−</button>
+              <div class="big-step-readout">
+                <span class="big-step-num" id="create-deck-count-big">1</span>
+                <span class="big-step-unit">กอง</span>
+              </div>
+              <button type="button" class="big-step-btn" id="create-deck-plus" aria-label="เพิ่มจำนวนกองไพ่">+</button>
+            </div>
+          </div>
+
+          <!-- Pile layout mode + players + tokens -->
+          <div class="form-row-3" style="margin-top: 14px;">
+            <div>
+              <label class="field-label">รูปแบบกองจั่วเมื่อเลือก &gt; 1 กอง</label>
+              <div class="segmented" id="create-pile-mode">
+                <button type="button" class="seg-btn active" data-mode="merged">
+                  <strong>🗼 รวมเป็นกองสูงเดียว</strong>
+                  <small>สับทุกกองรวมกัน จั่วต่อเนื่อง</small>
+                </button>
+                <button type="button" class="seg-btn" data-mode="split">
+                  <strong>📚 แยกหลายกองบนโต๊ะ</strong>
+                  <small>คลิกเลือกจั่วจากกองไหนก็ได้</small>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="create-max-players">ผู้เล่นสูงสุด (<span id="create-max-players-val">6</span> คน)</label>
+              <input id="create-max-players" type="range" min="2" max="16" value="6" class="comic-range" />
+              <div class="range-hint" id="create-max-players-hint">เพิ่มจำนวนกองไพ่เพื่อปลดล็อกผู้เล่นสูงสุดถึง 16 คน</div>
+            </div>
+
+            <div>
+              <label class="field-label" for="create-tokens-win">จำนวน Token ที่ชนะเกม</label>
+              <select id="create-tokens-win" class="text-input">
+                <option value="auto" selected>อัตโนมัติตามคู่มือ (2–3 คน: 3 / 4+ คน: 2)</option>
+                <option value="2">2 Tokens (จบรวดเร็ว)</option>
+                <option value="3">3 Tokens (มาตรฐาน)</option>
+                <option value="4">4 Tokens (เกมยาว)</option>
+                <option value="5">5 Tokens (มาราธอน)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Advanced Pack Mixer & Custom Deck Builder (Collapsed by default for cleanliness) -->
+          <details class="advanced-deck-details" id="create-advanced-decks">
+            <summary>⚙️ ตั้งค่าขั้นสูง: ผสมแพ็คพิเศษ (Classic / Chaos / Blitz / Robo) &amp; สร้างกองไพ่เอง</summary>
+            <div class="advanced-deck-inner">
+              <div class="panel-head-row" style="margin-bottom:8px;">
+                <div class="quick-deck-presets" id="quick-deck-presets">
+                  <button type="button" class="btn btn-paper btn-xs" data-preset="1">1 กองแท้ (21)</button>
+                  <button type="button" class="btn btn-paper btn-xs" data-preset="2">2 กองผสม (42)</button>
+                  <button type="button" class="btn btn-paper btn-xs" data-preset="3">3 กองเดือด (63)</button>
+                  <button type="button" class="btn btn-gold btn-xs" data-preset="5">🔥 5 กองเต็มสูบ! (105)</button>
+                </div>
+                <button id="btn-open-deck-builder" class="btn btn-gold btn-sm">🛠️ สร้างกองไพ่เอง</button>
+              </div>
+              <div id="create-deck-grid" class="deck-grid"></div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Right: Visual Tall Stack Summary -->
+        <aside class="comic-panel stack-summary-panel">
+          <h3 class="panel-title">สรุปกองไพ่ของห้อง (สูงสุด 5 กอง)</h3>
+          <div id="create-stack-visual" class="stack-visual-stage"></div>
+          <div id="create-stack-stats" class="stack-stats"></div>
+          <div id="create-card-breakdown" class="mini-breakdown"></div>
+          <button id="btn-submit-create" class="btn btn-red btn-lg btn-full">🚀 สร้างห้องและเข้า Lobby</button>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 3: ROOM LOBBY -->
+    <main id="view-lobby" class="view">
+      <div class="lobby-header comic-panel">
+        <div class="lobby-title-block">
+          <span class="room-code-badge" id="lobby-room-code">PET-XXXX</span>
+          <div>
+            <h2 id="lobby-room-name" class="panel-title">กำลังโหลดห้อง...</h2>
+            <p id="lobby-room-meta" class="panel-hint"></p>
+          </div>
+        </div>
+        <div class="lobby-header-actions">
+          <button id="btn-copy-invite" class="btn btn-gold btn-sm">📋 คัดลอกลิงก์เชิญ</button>
+          <button id="btn-leave-lobby" class="btn btn-paper btn-sm">🚪 ออก</button>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- Players list -->
+        <section class="comic-panel lobby-players-panel">
+          <div class="panel-head-row">
+            <h3 class="panel-title">ผู้เล่นในห้อง (<span id="lobby-player-count">0/6</span>)</h3>
+            <button id="btn-add-bot" class="btn btn-gold btn-sm">🤖 + เพิ่มบอท</button>
+          </div>
+          <div id="lobby-players-list" class="players-list"></div>
+
+          <div class="lobby-controls">
+            <button id="btn-toggle-ready" class="btn btn-paper">✅ สลับสถานะพร้อม</button>
+            <button id="btn-start-game" class="btn btn-red btn-lg">🃏 เริ่มเกมเลย!</button>
+          </div>
+        </section>
+
+        <!-- Host Deck Stepper & Rule Editor inside Lobby -->
+        <section class="comic-panel lobby-deck-panel">
+          <div class="panel-head-row">
+            <div>
+              <h3 class="panel-title">จำนวนกองไพ่ก่อนเริ่มเกม (1–5 กอง)</h3>
+              <p class="panel-hint" id="lobby-deck-hint">เจ้าของห้องเพิ่ม/ลดกองไพ่ก่อนเริ่มเกมได้</p>
+            </div>
+          </div>
+
+          <div id="lobby-quick-stepper" class="hero-deck-stepper-card compact"></div>
+          <div id="lobby-stack-summary" class="lobby-stack-banner"></div>
+          <div id="lobby-pile-mode-row" class="lobby-pile-mode-row"></div>
+
+          <details class="advanced-deck-details" style="margin-top:10px;">
+            <summary>⚙️ ตั้งค่าขั้นสูง: ผสมแพ็คพิเศษ / สร้างกองเอง</summary>
+            <div class="advanced-deck-inner">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                <button id="btn-lobby-deck-builder" class="btn btn-gold btn-xs">🛠️ สร้างกองเอง</button>
+              </div>
+              <div id="lobby-deck-editor" class="deck-grid compact"></div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Room Chat -->
+        <section class="comic-panel lobby-chat-panel">
+          <h3 class="panel-title">แชทห้อง</h3>
+          <div id="lobby-chat-messages" class="chat-messages"></div>
+          <form id="form-lobby-chat" class="chat-form">
+            <input id="input-lobby-chat" class="text-input" type="text" maxlength="200" placeholder="พิมพ์ข้อความคุยกับเพื่อน..." />
+            <button type="submit" class="btn btn-gold btn-sm">ส่ง</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 4: UNO-STYLE FULLSCREEN GAME TABLE -->
+    <main id="view-game" class="view">
+      <div class="uno-arena" id="uno-arena">
+        <!-- Slowly rotating golden clockwise direction arrows (UNO tribute) -->
+        <div class="uno-turn-ring" aria-hidden="true">
+          <svg viewBox="0 0 420 420">
+            <defs>
+              <linearGradient id="unoArrowG" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.1"/>
+                <stop offset="65%" stop-color="#FACC15" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+            <!-- Top-right clockwise arc -->
+            <path d="M 105 72 A 165 165 0 0 1 348 188" fill="none" stroke="url(#unoArrowG)" stroke-width="18" stroke-linecap="round"/>
+            <polygon points="366,192 324,184 352,152" fill="#FACC15" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Bottom-left clockwise arc -->
+            <path d="M 315 348 A 165 165 0 0 1 72 232" fill="none" stroke="url(#unoArrowG)" stroke-width="18" stroke-linecap="round"/>
+            <polygon points="54,228 96,236 68,268" fill="#FACC15" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Top-Left HUD: Timer + Round + Room + Deck count -->
+        <div class="uno-hud-tl">
+          <div class="uno-timer-pill" title="เวลาในรอบนี้">
+            <span>⏱️</span>
+            <span id="uno-timer-text">00:00</span>
+          </div>
+          <span class="uno-hud-chip gold" id="game-round-badge">รอบที่ 1</span>
+          <span class="uno-hud-chip uno-hide-mobile" id="game-room-code">PET-XXXX</span>
+          <span class="uno-hud-chip dark uno-hide-mobile" id="game-deck-badge">1 กอง • 21 ใบ</span>
+        </div>
+
+        <!-- Top-Right HUD: Tokens Goal + Quick Controls -->
+        <div class="uno-hud-tr">
+          <span class="uno-hud-chip gold" id="game-tokens-goal">🏆 เป้า 3</span>
+          <button type="button" id="btn-open-tracker" class="uno-icon-btn gold" title="เปิดตารางนับไพ่ที่เหลือ">📊 นับไพ่</button>
+          <button type="button" id="btn-toggle-sidebar" class="uno-icon-btn" title="เปิดบันทึกเกมและแชท">💬 แชท/บันทึก</button>
+          <a href="./manual.html" target="_blank" class="uno-icon-btn uno-hide-mobile" title="เปิดคู่มือสอนเล่นในแท็บใหม่">📖 คู่มือ</a>
+          <button type="button" id="btn-game-return-lobby" class="uno-icon-btn" title="กลับ Lobby">🏠</button>
+        </div>
+
+        <!-- Opponents arranged cleanly around the cartoon island ellipse -->
+        <div id="uno-opponents-layer" class="uno-opponents-layer"></div>
+
+        <!-- Center Arena: Draw Piles + Last Played Card + Grave Card + Event Pill -->
+        <section class="uno-center-stage">
+          <div class="uno-center-row">
+            <!-- Draw Pile(s) -->
+            <div id="draw-piles-container" class="uno-draw-cluster"></div>
+
+            <!-- Last Played Showcase Card -->
+            <div id="uno-last-played-slot" class="uno-last-played-slot"></div>
+
+            <!-- Set-Aside Face-Down Grave Card & 2P Removed Cards -->
+            <div class="uno-grave-cluster">
+              <div id="grave-area" class="uno-grave-cards"></div>
+            </div>
+          </div>
+
+          <div id="event-banner" class="uno-event-pill">
+            <strong id="event-title">พร้อมลุย!</strong>
+            <span id="event-detail">จั่วไพ่แล้วเลือกเล่น 1 ใบเพื่อใช้ความสามารถ</span>
+          </div>
+        </section>
+
+        <!-- Bottom-Left: Settings Gear + My Glowing Avatar -->
+        <div class="uno-self-corner">
+          <button type="button" id="btn-open-settings" class="uno-icon-btn gear" title="ตั้งค่าเสียง / คู่มือ / ออกห้อง">⚙️</button>
+          <div id="uno-self-profile" class="uno-self-profile"></div>
+        </div>
+
+        <!-- Bottom-Right: My Face-Up Played Cards Strip -->
+        <div class="uno-self-played-corner">
+          <span class="uno-self-played-label">ไพ่ที่คุณลงแล้ว</span>
+          <div id="uno-self-played-row" class="uno-self-played-row"></div>
+        </div>
+
+        <!-- Bottom-Center: My Big Fanned Playable Hand -->
+        <section class="uno-bottom-dock">
+          <div class="uno-hand-stage">
+            <div id="uno-turn-banner" class="uno-turn-banner">กำลังเตรียมไพ่...</div>
+            <div id="uno-hand-fan" class="uno-hand-fan"></div>
+          </div>
+        </section>
+
+        <!-- Collapsible Slide-Over Log & Chat Drawer -->
+        <aside id="game-sidebar" class="comic-panel uno-drawer">
+          <div class="panel-head-row" style="margin-bottom:8px;">
+            <strong>📜 บันทึกเกม &amp; 💬 แชท</strong>
+            <button type="button" id="btn-close-sidebar" class="btn btn-paper btn-xs">✕ ปิด</button>
+          </div>
+          <div class="sidebar-tabs">
+            <button type="button" class="tab-btn active" data-tab="log">📜 บันทึกเกม</button>
+            <button type="button" class="tab-btn" data-tab="chat">💬 แชท</button>
+          </div>
+          <div id="tab-log" class="sidebar-pane active">
+            <div id="game-log-list" class="game-log-list"></div>
+          </div>
+          <div id="tab-chat" class="sidebar-pane">
+            <div id="game-chat-messages" class="chat-messages"></div>
+            <form id="form-game-chat" class="chat-form">
+              <input id="input-game-chat" class="text-input" type="text" maxlength="200" placeholder="ส่งข้อความ..." />
+              <button type="submit" class="btn btn-gold btn-sm">ส่ง</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- MODAL: IN-GAME SETTINGS & AUDIO MIXER -->
+    <div id="modal-settings" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box">
+        <div class="modal-head">
+          <h3 class="panel-title">⚙️ ตั้งค่าเสียง &amp; เมนูเกม</h3>
+          <button id="btn-close-settings" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="settings-modal-body" class="settings-modal-body">
+          <div class="audio-row">
+            <label class="field-label" for="slider-bgm">🎵 เสียงเพลงพื้นหลัง (BGM): <strong id="val-bgm">25%</strong></label>
+            <input id="slider-bgm" type="range" min="0" max="100" value="25" class="comic-range" />
+          </div>
+          <div class="audio-row">
+            <label class="field-label" for="slider-sfx">💥 เสียงเอฟเฟกต์การ์ด (SFX): <strong id="val-sfx">78%</strong></label>
+            <input id="slider-sfx" type="range" min="0" max="100" value="78" class="comic-range" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
+            <button type="button" id="btn-settings-mute" class="btn btn-gold btn-full">🔊 เสียงเปิดอยู่ (กดเพื่อปิดเสียงทั้งหมด)</button>
+          </div>
+          <hr class="comic-divider" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <a href="./manual.html" target="_blank" class="btn btn-paper" style="text-decoration:none;justify-content:center;">📖 เปิดคู่มือเกม</a>
+            <button type="button" id="btn-settings-tracker" class="btn btn-paper">📊 ตารางนับไพ่</button>
+            <button type="button" id="btn-settings-tutorial" class="btn btn-paper">🎓 วิธีเล่น 30 วิ</button>
+            <button type="button" id="btn-settings-lobby" class="btn btn-red">🏠 กลับ Lobby</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CARD ZOOM INSPECTOR (for public face-up played cards) -->
+    <div id="modal-inspect" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box" style="max-width:360px;text-align:center;">
+        <div class="modal-head">
+          <h3 id="modal-inspect-title" class="panel-title">รายละเอียดไพ่</h3>
+          <button id="btn-close-inspect" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="modal-inspect-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: INTERACTIVE 5-STEP TUTORIAL -->
+    <div id="modal-tutorial" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box modal-lg tutorial-modal-box">
+        <div class="modal-head">
+          <h3 class="panel-title">🎓 สอนเล่น Power Hungry Pets แบบเข้าใจใน 30 วิ!</h3>
+          <button id="btn-close-tutorial" class="btn btn-paper btn-xs">✕ ปิด</button>
+        </div>
+        <div id="tutorial-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: QUICK PROFILE EDIT -->
+    <div id="modal-profile" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box">
+        <div class="modal-head">
+          <h3 class="panel-title">🐾 ตั้งชื่อเล่น &amp; เลือกอวาตาร์</h3>
+          <button id="btn-close-profile" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="profile-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: CARD ACTION TARGET / GUESS / PILE PICKER -->
+    <div id="modal-action" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box">
+        <div class="modal-head">
+          <h3 id="modal-action-title" class="panel-title">เลือกเป้าหมาย</h3>
+          <button id="btn-close-action-modal" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="modal-action-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: PENDING SECRET ACTION (Doggy Grave Digger 6 / Mouse Trapper 2) -->
+    <div id="modal-pending" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box">
+        <div class="modal-head">
+          <h3 id="modal-pending-title" class="panel-title">การตัดสินใจลับ</h3>
+        </div>
+        <div id="modal-pending-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: ROUND OVER / MATCH OVER SHOWDOWN -->
+    <div id="modal-showdown" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box modal-lg">
+        <div class="modal-head">
+          <h3 id="modal-showdown-title" class="panel-title">สรุปผลรอบ</h3>
+        </div>
+        <div id="modal-showdown-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: CUSTOM DECK BUILDER -->
+    <div id="modal-deck-builder" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box modal-lg">
+        <div class="modal-head">
+          <h3 class="panel-title">🛠️ สร้างกองไพ่แบบกำหนดเอง (Custom Deck)</h3>
+          <button id="btn-close-deck-builder" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="deck-builder-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: CARD REFERENCE & LIVE CARD COUNTER -->
+    <div id="modal-rules" class="modal-backdrop" aria-hidden="true">
+      <div class="comic-panel modal-box modal-lg">
+        <div class="modal-head">
+          <h3 id="modal-rules-title" class="panel-title">📖 คู่มือไพ่ Power Hungry Pets (0–10)</h3>
+          <button id="btn-close-rules" class="btn btn-paper btn-xs">✕</button>
+        </div>
+        <div id="modal-rules-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
