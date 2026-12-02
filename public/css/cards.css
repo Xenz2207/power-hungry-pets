@@ -225,7 +225,7 @@ h1, h2, h3, h4, .brand-title, .panel-title, .view-heading, .btn, .room-code-badg
 .php-card-banner {
   position: absolute;
   top: 8px;
-  left: 52px;
+  left: 56px;
   right: 9px;
   z-index: 4;
   text-align: left;
@@ -311,8 +311,8 @@ h1, h2, h3, h4, .brand-title, .panel-title, .view-heading, .btn, .room-code-badg
 .php-card--xs .php-card-name-th { font-size: 8.5px; }
 .php-card--xs .php-card-name-en, .php-card--xs .php-card-footer, .php-card--xs .php-card-num-mirror { display: none; }
 
-.php-card--sm .php-card-num { min-width: 29px; height: 29px; font-size: 17px; top: 5px; left: 5px; border-width: 2.5px; border-radius: 9px; }
-.php-card--sm .php-card-banner { top: 5px; left: 38px; right: 5px; }
+.php-card--sm .php-card-num { min-width: 29px; height: 29px; font-size: 16px; top: 5px; left: 5px; border-width: 2.5px; border-radius: 9px; }
+.php-card--sm .php-card-banner { top: 5px; left: 46px; right: 5px; }
 .php-card--sm .php-card-name-th { font-size: 10.5px; }
 .php-card--sm .php-card-name-en { font-size: 8px; }
 .php-card--sm .php-card-footer { left: 5px; right: 5px; bottom: 6px; padding: 4px 5px; }
