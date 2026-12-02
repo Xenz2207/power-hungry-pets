@@ -110,12 +110,54 @@ function ensureRoundTimer(roomCode, round) {
   }
 }
 
+// Zone render signature cache to skip redundant innerHTML DOM rebuilds (0 flicker, 60fps!)
+const _zoneSigs = {
+  opps: '',
+  piles: '',
+  lastPlayed: '',
+  grave: '',
+  selfProfile: '',
+  myPlayed: '',
+  hand: ''
+};
+
+// Single delegated click handler on #uno-arena (bound once -> zero listener leaks / GC churn)
+let _arenaBound = false;
+let _latestCallbacks = {};
+function ensureArenaDelegation() {
+  if (_arenaBound) return;
+  const arena = document.getElementById('uno-arena');
+  if (!arena) return;
+  _arenaBound = true;
+  arena.addEventListener('click', e => {
+    const elimEl = e.target.closest('[data-open-elim]');
+    if (elimEl) {
+      e.stopPropagation();
+      _latestCallbacks.onOpenElim?.(elimEl.dataset.openElim);
+      return;
+    }
+    const discardEl = e.target.closest('[data-open-discard]');
+    if (discardEl) {
+      e.stopPropagation();
+      _latestCallbacks.onOpenDiscard?.();
+      return;
+    }
+    const inspectEl = e.target.closest('[data-inspect-card]');
+    if (inspectEl) {
+      e.stopPropagation();
+      const v = Number(inspectEl.dataset.inspectCard);
+      if (Number.isInteger(v)) _latestCallbacks.onInspectCard?.(v);
+    }
+  });
+}
+
 export function stopRoundTimer() {
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
   }
   timerRoundKey = null;
+  for (const k of Object.keys(_zoneSigs)) _zoneSigs[k] = '';
 }
 
 /**
@@ -152,9 +194,12 @@ export function renderUnoTable(room, viewerId, callbacks) {
     : (orderedOpponents.length >= 5 || isMobile) ? 'compact'
     : '';
 
-  // 1. Render Opponents around ellipse (or clean horizontal scroll strip on mobile when 4+ opponents!)
+  // 1. Render Opponents around ellipse (skip DOM write if unchanged!)
   const oppLayer = document.getElementById('uno-opponents-layer');
-  if (oppLayer) {
+  const oppSig = `${isMobile}|${useMobileStrip}|${g.activePlayerId}|${g.phase}|${g.tokensToWin}|` +
+    orderedOpponents.map(p => `${p.id}:${p.avatar}:${p.tokens}:${p.eliminated}:${p.shielded}:${p.handCount}:${p.playedCards.map(c => c.uid).join(',')}`).join(';');
+  if (oppLayer && oppSig !== _zoneSigs.opps) {
+    _zoneSigs.opps = oppSig;
     oppLayer.classList.toggle('mobile-strip', useMobileStrip);
     oppLayer.innerHTML = orderedOpponents.map((p, idx) => {
       const pos = seatCoords[idx] || { left: 50, top: 16, side: 'top' };
@@ -373,7 +418,9 @@ export function renderUnoTable(room, viewerId, callbacks) {
   }
 
   const handFan = document.getElementById('uno-hand-fan');
-  if (handFan) {
+  const handSig = `${me.id}|${me.eliminated}|${isMyPlayTurn}|${me.hand.map(c => c.uid).join(',')}`;
+  if (handFan && handSig !== _zoneSigs.hand) {
+    _zoneSigs.hand = handSig;
     if (me.eliminated) {
       handFan.innerHTML = `
         <div class="uno-gameover-dock">
@@ -414,28 +461,7 @@ export function renderUnoTable(room, viewerId, callbacks) {
     }
   }
 
-  // Bind click-to-inspect on any public face-up card (played chips)
-  document.querySelectorAll('#view-game [data-inspect-card]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.stopPropagation();
-      const v = Number(el.dataset.inspectCard);
-      if (Number.isInteger(v)) callbacks.onInspectCard?.(v);
-    });
-  });
-
-  // Bind click on center discard stack to open full Discard History modal
-  document.querySelectorAll('#view-game [data-open-discard]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.stopPropagation();
-      callbacks.onOpenDiscard?.();
-    });
-  });
-
-  // Bind click on any eliminated badge / Game Over button to show why that player died
-  document.querySelectorAll('#view-game [data-open-elim]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.stopPropagation();
-      callbacks.onOpenElim?.(el.dataset.openElim);
-    });
-  });
+  // Store latest callbacks & bind single delegated listener once
+  _latestCallbacks = callbacks || {};
+  ensureArenaDelegation();
 }

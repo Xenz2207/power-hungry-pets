@@ -248,25 +248,7 @@ body.in-game-mode #app {
 }
 
 .uno-countdown-svg {
-  position: absolute;
-  inset: -7px;
-  width: calc(100% + 14px);
-  height: calc(100% + 14px);
-  pointer-events: none;
-  z-index: 6;
-}
-.uno-countdown-rect {
-  fill: none;
-  stroke: #FEF08A;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 310;
-  stroke-dashoffset: 0;
-  animation: unoCountdown 18s linear infinite;
-}
-@keyframes unoCountdown {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: 310; }
+  display: none;
 }
 
 /* Shell Shield translucent energy bubble around avatar */
