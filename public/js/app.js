@@ -490,6 +490,10 @@ function bindStaticEvents() {
   document.getElementById('modal-discard')?.addEventListener('click', e => {
     if (e.target.id === 'modal-discard') closeModal('modal-discard');
   });
+  document.getElementById('btn-close-elim')?.addEventListener('click', () => closeModal('modal-elim'));
+  document.getElementById('modal-elim')?.addEventListener('click', e => {
+    if (e.target.id === 'modal-elim') closeModal('modal-elim');
+  });
 
   // Portal Quick Solo Bot controls
   document.getElementById('solo-deck-minus')?.addEventListener('click', () => {
@@ -1393,6 +1397,10 @@ function renderGameView() {
     onOpenDiscard: () => {
       audio.play('click');
       openDiscardHistoryModal();
+    },
+    onOpenElim: (playerId) => {
+      audio.play('click');
+      openElimReasonModal(playerId);
     }
   });
 
@@ -1548,6 +1556,62 @@ function openDiscardHistoryModal() {
   if (!state.currentRoom?.game) return;
   renderDiscardHistoryContent();
   openModal('modal-discard');
+}
+
+function openElimReasonModal(playerId) {
+  const g = state.currentRoom?.game;
+  if (!g) return;
+  const p = g.players.find(pl => pl.id === playerId);
+  if (!p) return;
+
+  const info = p.elimInfo;
+  const isMe = p.id === state.player.id;
+  document.getElementById('modal-elim-title').textContent = isMe
+    ? '💀 ทำไมคุณถึงตกรอบ?'
+    : `💀 สาเหตุที่ ${p.name} ตกรอบ`;
+
+  const cards = [];
+  if (info?.byCardValue != null && CARDS[info.byCardValue]) {
+    cards.push(`
+      <div class="elim-card-col">
+        <span class="pill pill-red" style="font-size:11.5px;">⚡ การ์ดต้นเหตุ${info.byPlayerName ? ` (${esc(info.byPlayerName)})` : ''}</span>
+        ${renderCard(info.byCardValue, { size: 'sm', showQuip: false })}
+      </div>
+    `);
+  }
+  if (info?.droppedCardValue != null && CARDS[info.droppedCardValue]) {
+    cards.push(`
+      <div class="elim-card-col">
+        <span class="pill pill-paper" style="font-size:11.5px;">🃏 ไพ่ในมือตอนตกรอบ</span>
+        ${renderCard(info.droppedCardValue, { size: 'sm', showQuip: false })}
+      </div>
+    `);
+  }
+  if (info?.secretWinnerCard && CARDS[info.secretWinnerCard.value]) {
+    cards.push(`
+      <div class="elim-card-col">
+        <span class="pill pill-gold" style="font-size:11.5px;">🏆 ไพ่คนชนะดวล (เห็นเฉพาะคุณ)</span>
+        ${renderCard(info.secretWinnerCard.value, { size: 'sm', glow: true, showQuip: false })}
+      </div>
+    `);
+  }
+
+  const body = document.getElementById('modal-elim-body');
+  body.innerHTML = `
+    <div class="elim-reason-head">
+      ${renderAvatarSVG(p.avatar, 'md')}
+      <div>
+        <strong style="font-size:17px;">${esc(p.name)}${isMe ? ' (คุณ)' : ''}</strong>
+        <div class="elim-reason-text">${esc(info?.reason || 'ถูกคัดออกจากรอบนี้')}</div>
+      </div>
+    </div>
+    ${cards.length ? `<div class="elim-cards-grid">${cards.join('')}</div>` : ''}
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn btn-gold btn-sm" id="elim-ok-btn">เข้าใจแล้ว</button>
+    </div>
+  `;
+  body.querySelector('#elim-ok-btn')?.addEventListener('click', () => closeModal('modal-elim'));
+  openModal('modal-elim');
 }
 
 function renderPlayableCardHTML(card, isPlayable) {

@@ -1873,3 +1873,66 @@ button, input, select {
   .av-cust-top { flex-direction: column; }
   .av-cust-rows { width: 100%; }
 }
+
+
+/* =========================================================
+   ELIMINATION REASON / GAME OVER INSPECTOR UI
+   ========================================================= */
+.uno-elim-stamp.clickable {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.uno-elim-stamp.clickable:hover {
+  transform: translate(-50%, -50%) rotate(-10deg) scale(1.1);
+  background: #B91C1C;
+}
+.uno-gameover-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 2.5px solid #EF4444;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.uno-gameover-msg {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FCA5A5;
+  text-align: center;
+}
+.elim-reason-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #FEF2F2;
+  border: 2.5px solid #991B1B;
+  margin-bottom: 14px;
+}
+.elim-reason-text {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #7F1D1D;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.elim-cards-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.elim-card-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}

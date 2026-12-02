@@ -203,19 +203,25 @@ test('Card 3 (Battle Bunny) exposes loser card publicly and winner card ONLY to 
   const res = playCard(room, 'p1', { cardUid: 'c3', targetId: 'p2' });
   assert.equal(res.ok, true);
 
-  // Public state for Charlie (bystander): sees loserCard (5) but NO winnerCard!
+  // Public state for Charlie (bystander): sees loserCard (5) & public elimInfo, NO winnerCard!
   const pubCharlie = getPublicRoomState(room, 'p3');
   assert.equal(pubCharlie.game.lastPlayed.duel.outcome, 'decided');
   assert.equal(pubCharlie.game.lastPlayed.duel.loserId, 'p2');
   assert.equal(pubCharlie.game.lastPlayed.duel.loserCard.value, 5);
   assert.equal(pubCharlie.game.lastPlayed.duel.winnerCard, undefined);
   assert.equal(pubCharlie.game.privateEvent, null);
+  const bobSeenByCharlie = pubCharlie.game.players.find(p => p.id === 'p2');
+  assert.ok(bobSeenByCharlie.elimInfo.reason.includes('Alice'));
+  assert.equal(bobSeenByCharlie.elimInfo.secretWinnerCard, null);
 
-  // Private state for Bob (loser): sees Alice's winnerCard (8)!
+  // Private state for Bob (loser): sees Alice's winnerCard (8) in both privateEvent AND elimInfo!
   const pubBob = getPublicRoomState(room, 'p2');
   assert.equal(pubBob.game.privateEvent.type, 'duel-loser');
   assert.equal(pubBob.game.privateEvent.winnerCard.value, 8);
   assert.equal(pubBob.game.privateEvent.loserCard.value, 5);
+  const bobSelf = pubBob.game.players.find(p => p.id === 'p2');
+  assert.equal(bobSelf.elimInfo.secretWinnerCard.value, 8);
+  assert.equal(bobSelf.elimInfo.droppedCardValue, 5);
 
   // Private state for Alice (winner): does not need duel-loser privateEvent
   const pubAlice = getPublicRoomState(room, 'p1');

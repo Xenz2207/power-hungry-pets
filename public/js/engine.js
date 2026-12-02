@@ -447,6 +447,7 @@ export function startNextRound(room) {
       hand: card ? [card] : [],
       playedCards: [],
       eliminated: false,
+      elimInfo: null,
       shielded: false
     };
   });
@@ -531,7 +532,7 @@ function getValidTargets(game, actorId, allowSelf = false) {
   });
 }
 
-function eliminatePlayer(room, player, reason) {
+function eliminatePlayer(room, player, reason, extra = {}) {
   if (player.eliminated) return;
   player.eliminated = true;
   player.shielded = false;
@@ -541,6 +542,19 @@ function eliminatePlayer(room, player, reason) {
       room.game.lastPlayed.eliminatedIds.push(player.id);
     }
   }
+  const dropped = player.hand[0] || null;
+  const lp = room.game?.lastPlayed || null;
+  player.elimInfo = {
+    reason,
+    byPlayerId: extra.byPlayerId ?? lp?.playerId ?? null,
+    byPlayerName: extra.byPlayerName ?? lp?.playerName ?? null,
+    byCardValue: extra.byCardValue ?? lp?.value ?? null,
+    byCardNameTh: (extra.byCardValue ?? lp?.value) != null ? CARDS[extra.byCardValue ?? lp?.value]?.nameTh : null,
+    droppedCardValue: extra.droppedCardValue ?? dropped?.value ?? null,
+    droppedCardNameTh: (extra.droppedCardValue ?? dropped?.value) != null ? CARDS[extra.droppedCardValue ?? dropped?.value]?.nameTh : null,
+    secretWinnerCard: extra.secretWinnerCard || null,
+    ts: Date.now()
+  };
   while (player.hand.length > 0) {
     const c = player.hand.shift();
     player.playedCards.push(c);
@@ -614,7 +628,10 @@ export function playCard(room, playerId, { cardUid, targetId = null, guessValue 
         title: `👑 ${active.name} วาง King Cat (10)!`,
         detail: 'ถูกคัดออกจากรอบนี้ทันทีตามกฎ King Cat'
       };
-      eliminatePlayer(room, active, 'วาง King Cat หงายหน้าตัวเอง');
+      eliminatePlayer(room, active, 'วางราชาแมวคลั่งอำนาจ (10) หงายหน้าตัวเอง', {
+        byCardValue: 10,
+        droppedCardValue: 10
+      });
       break;
     }
 
@@ -749,7 +766,12 @@ export function playCard(room, playerId, { cardUid, targetId = null, guessValue 
             title: `🐍 Snake Sorcerer โค่น King Cat!`,
             detail: `${target.name} ถูกบังคับทิ้ง King Cat (10) และตกรอบทันที!`
           };
-          eliminatePlayer(room, target, 'ถูก Snake Sorcerer บังคับทิ้ง King Cat');
+          eliminatePlayer(room, target, `ถูก ${active.name} ใช้ งูจอมเวท (5) บังคับทิ้งราชาแมว (10)`, {
+            byPlayerId: active.id,
+            byPlayerName: active.name,
+            byCardValue: 5,
+            droppedCardValue: 10
+          });
         } else {
           const { card: drawn, pile } = drawFromPile(game);
           if (drawn) {
@@ -839,7 +861,13 @@ export function playCard(room, playerId, { cardUid, targetId = null, guessValue 
               : `⚔️ กระต่ายสายบวก: ${winner.name} สวนกลับชนะ!`,
             detail: `${loser.name} ถือ [${loserCard.value}] ${loserCard.nameTh} แต้มน้อยกว่า ตกรอบทันที!`
           };
-          eliminatePlayer(room, loser, `แพ้ดวลกระต่ายสายบวกด้วยไพ่ [${loserCard.value}] ${loserCard.nameTh}`);
+          eliminatePlayer(room, loser, `แพ้ดวลกระต่ายสายบวกกับ ${winner.name} ด้วยไพ่ [${loserCard.value}] ${loserCard.nameTh}`, {
+            byPlayerId: winner.id,
+            byPlayerName: winner.name,
+            byCardValue: 3,
+            droppedCardValue: loserCard.value,
+            secretWinnerCard: { value: winnerCard.value, name: winnerCard.name, nameTh: winnerCard.nameTh }
+          });
         } else {
           if (game.lastPlayed) {
             game.lastPlayed.duel = {
@@ -1200,6 +1228,17 @@ export function getPublicRoomState(room, viewerId) {
       isBot: p.isBot,
       tokens: p.tokens,
       eliminated: p.eliminated,
+      elimInfo: p.elimInfo ? {
+        reason: p.elimInfo.reason,
+        byPlayerId: p.elimInfo.byPlayerId,
+        byPlayerName: p.elimInfo.byPlayerName,
+        byCardValue: p.elimInfo.byCardValue,
+        byCardNameTh: p.elimInfo.byCardNameTh,
+        droppedCardValue: p.elimInfo.droppedCardValue,
+        droppedCardNameTh: p.elimInfo.droppedCardNameTh,
+        secretWinnerCard: (p.id === viewerId || revealAll) ? p.elimInfo.secretWinnerCard : null,
+        ts: p.elimInfo.ts
+      } : null,
       shielded: p.shielded,
       handCount: p.hand.length,
       hand: (p.id === viewerId || revealAll) ? p.hand : [],

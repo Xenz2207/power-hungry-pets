@@ -193,7 +193,7 @@ export function renderUnoTable(room, viewerId, callbacks) {
                 <div class="uno-avatar-inner">
                   ${renderAvatarSVGMarkup(p.avatar)}
                 </div>
-                ${p.eliminated ? '<span class="uno-elim-stamp">💀 ตกรอบ</span>' : ''}
+                ${p.eliminated ? `<button type="button" class="uno-elim-stamp clickable" data-open-elim="${esc(p.id)}" title="กดดูสาเหตุที่ตกรอบ">💀 ตกรอบ • ดูสาเหตุ</button>` : ''}
               </div>
               <div class="uno-nameplate">
                 <span class="uno-seat-name" title="${esc(p.name)}">${esc(p.name)}</span>
@@ -338,7 +338,7 @@ export function renderUnoTable(room, viewerId, callbacks) {
         <div class="uno-avatar-inner">
           ${renderAvatarSVGMarkup(me.avatar)}
         </div>
-        ${me.eliminated ? '<span class="uno-elim-stamp">💀 ตกรอบ</span>' : ''}
+        ${me.eliminated ? `<button type="button" class="uno-elim-stamp clickable" data-open-elim="${esc(me.id)}" title="กดดูว่าคุณตายเพราะอะไร">💀 ตกรอบ • ดูสาเหตุ</button>` : ''}
       </div>
       <div class="uno-nameplate">
         <span class="uno-seat-name">${esc(me.name)} (คุณ)</span>
@@ -369,7 +369,14 @@ export function renderUnoTable(room, viewerId, callbacks) {
 
   const handFan = document.getElementById('uno-hand-fan');
   if (handFan) {
-    if (!me.hand.length) {
+    if (me.eliminated) {
+      handFan.innerHTML = `
+        <div class="uno-gameover-dock">
+          <div class="uno-gameover-msg">💀 คุณตกรอบในรอบนี้แล้ว — รอชมผลจนจบตา</div>
+          <button type="button" class="btn btn-red btn-sm" data-open-elim="${esc(me.id)}">🔍 กดดูว่าตายเพราะอะไร</button>
+        </div>
+      `;
+    } else if (!me.hand.length) {
       handFan.innerHTML = `<div class="uno-turn-banner" style="opacity:0.85;">ไม่มีไพ่ในมือ</div>`;
     } else {
       const count = me.hand.length;
@@ -416,6 +423,14 @@ export function renderUnoTable(room, viewerId, callbacks) {
     el.addEventListener('click', e => {
       e.stopPropagation();
       callbacks.onOpenDiscard?.();
+    });
+  });
+
+  // Bind click on any eliminated badge / Game Over button to show why that player died
+  document.querySelectorAll('#view-game [data-open-elim]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      callbacks.onOpenElim?.(el.dataset.openElim);
     });
   });
 }
