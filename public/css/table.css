@@ -301,7 +301,7 @@ body.in-game-mode #app {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: -6px;
+  margin-top: 4px;
   z-index: 9;
 }
 .uno-seat-name {
@@ -1029,11 +1029,35 @@ body.in-game-mode #app {
 }
 
 /* Narrow phones like Galaxy Z Flip 4 (360px CSS width) */
-@media (max-width: 400px) {
-  .uno-timer-pill { font-size: 11px; padding: 2px 7px; }
-  .uno-hud-chip { font-size: 10px; padding: 2px 6px; }
-  .uno-icon-btn { height: 30px; padding: 0 6px; font-size: 10.5px; }
-  .uno-hand-fan .php-card--lg { --card-w: clamp(122px, 42vw, 146px); }
+@media (max-width: 440px) {
+  .uno-hud-tl {
+    top: max(30px, calc(env(safe-area-inset-top) + 6px));
+    left: 6px;
+  }
+  .uno-hud-tr {
+    top: max(30px, calc(env(safe-area-inset-top) + 6px));
+    right: 6px;
+    gap: 3px;
+  }
+  .uno-timer-pill { font-size: 10.5px; padding: 3px 6px; gap: 3px; }
+  .uno-hud-chip { font-size: 10px; padding: 3px 6px; white-space: nowrap; }
+  #game-tokens-goal { display: none; }
+  .uno-icon-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .uno-bottom-dock {
+    padding-bottom: max(54px, calc(env(safe-area-inset-bottom) + 48px));
+  }
+  .uno-self-corner {
+    bottom: calc(clamp(185px, 58vw, 224px) + 68px);
+  }
+  .uno-self-played-corner {
+    bottom: calc(clamp(185px, 58vw, 224px) + 70px);
+  }
+  .uno-hand-fan .php-card--lg { --card-w: clamp(120px, 40vw, 144px); }
   .uno-center-row { gap: 6px; }
   .uno-last-played-slot .php-card--sm { --card-w: 82px; }
   .uno-pile-stack, .uno-pile-layer, .uno-pile-top, .uno-pile-empty { width: 52px; height: 76px; }
