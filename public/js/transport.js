@@ -29,7 +29,6 @@ class LocalFallbackStore {
     this.lobbyListeners = new Set();
     this.roomListeners = new Map();
     this.botTimers = new Map();
-    this.seed();
   }
 
   seed() {

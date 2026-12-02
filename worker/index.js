@@ -49,52 +49,13 @@ export class GameHub extends DurableObject {
     this.lobbySubscribers = new Set(); // Set<{ writer, timer }>
     this.botTimers = new Map(); // code -> timeoutId
     this.encoder = new TextEncoder();
-    this._seedDemoRooms();
-  }
-
-  _seedDemoRooms() {
-    if (this.rooms.size > 0) return;
-    const r1 = createRoom({
-      roomName: 'โต๊ะมือใหม่ 1 กอง (Classic 21)',
-      hostPlayer: { id: genId('bot'), name: 'เหมียวเจ้าโต๊ะ (Bot)', avatar: 'av:h0-t1-f0-o1-b6' },
-      isPublic: true,
-      config: {
-        selectedDecks: [{ ...BUILTIN_DECKS[0], deckId: BUILTIN_DECKS[0].id, qty: 1 }],
-        pileMode: 'merged',
-        maxPlayers: 6,
-        tokensToWin: 'auto'
-      }
-    });
-    r1.players[0].isBot = true;
-    addBotToRoom(r1);
-    this.rooms.set(r1.code, r1);
-
-    const r2 = createRoom({
-      roomName: 'ศึก 2 กองแยกโต๊ะ! (Classic + Chaos)',
-      hostPlayer: { id: genId('bot'), name: 'กระต่ายสายบวก (Bot)', avatar: 'av:h1-t2-f3-o0-b0' },
-      isPublic: true,
-      config: {
-        selectedDecks: [
-          { ...BUILTIN_DECKS[0], deckId: BUILTIN_DECKS[0].id, qty: 1 },
-          { ...BUILTIN_DECKS[1], deckId: BUILTIN_DECKS[1].id, qty: 1 }
-        ],
-        pileMode: 'split',
-        maxPlayers: 10,
-        tokensToWin: 3
-      }
-    });
-    r2.players[0].isBot = true;
-    addBotToRoom(r2);
-    addBotToRoom(r2);
-    this.rooms.set(r2.code, r2);
   }
 
   _cleanupStaleRooms() {
     const cutoff = Date.now() - 2 * 60 * 60 * 1000; // 2 hours idle
     for (const [code, room] of this.rooms.entries()) {
-      const hasHuman = room.players.some(p => !p.isBot);
       const hasSubs = (this.roomSubscribers.get(code)?.size || 0) > 0;
-      if (hasHuman && !hasSubs && room.updatedAt < cutoff) {
+      if (!hasSubs && room.updatedAt < cutoff) {
         this.rooms.delete(code);
         if (this.botTimers.has(code)) {
           clearTimeout(this.botTimers.get(code));
@@ -102,7 +63,6 @@ export class GameHub extends DurableObject {
         }
       }
     }
-    if (this.rooms.size === 0) this._seedDemoRooms();
   }
 
   _getPublicRoomList() {

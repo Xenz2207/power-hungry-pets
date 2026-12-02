@@ -51,44 +51,7 @@ const roomSubscribers = new Map(); // code -> Set<{ res, playerId }>
 const lobbySubscribers = new Set(); // Set<res>
 const botTimers = new Map(); // code -> timeoutId
 
-// Seed 2 lively sample rooms so the Online Lobby looks inviting right away
-function seedDemoRooms() {
-  const r1 = createRoom({
-    roomName: 'โต๊ะมือใหม่ 1 กอง (Classic 21)',
-    hostPlayer: { id: genId('bot'), name: 'เหมียวเจ้าโต๊ะ (Bot)', avatar: 'cat' },
-    isPublic: true,
-    config: {
-      selectedDecks: [{ ...BUILTIN_DECKS[0], deckId: BUILTIN_DECKS[0].id, qty: 1 }],
-      pileMode: 'merged',
-      maxPlayers: 6,
-      tokensToWin: 'auto'
-    }
-  });
-  r1.players[0].isBot = true;
-  addBotToRoom(r1);
-  rooms.set(r1.code, r1);
-
-  const r2 = createRoom({
-    roomName: 'ศึก 2 กองแยกโต๊ะ! (Classic + Chaos)',
-    hostPlayer: { id: genId('bot'), name: 'กระต่ายสายบวก (Bot)', avatar: 'bunny' },
-    isPublic: true,
-    config: {
-      selectedDecks: [
-        { ...BUILTIN_DECKS[0], deckId: BUILTIN_DECKS[0].id, qty: 1 },
-        { ...BUILTIN_DECKS[1], deckId: BUILTIN_DECKS[1].id, qty: 1 }
-      ],
-      pileMode: 'split',
-      maxPlayers: 10,
-      tokensToWin: 3
-    }
-  });
-  r2.players[0].isBot = true;
-  addBotToRoom(r2);
-  addBotToRoom(r2);
-  rooms.set(r2.code, r2);
-}
-
-seedDemoRooms();
+// Start with an empty room list — only real user-created rooms appear.
 
 function getPublicRoomList() {
   return [...rooms.values()]
