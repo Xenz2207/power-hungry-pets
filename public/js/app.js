@@ -10,13 +10,24 @@ import {
 } from './decks.js';
 import { summarizeDeckConfig, genId } from './engine.js';
 import { GameTransport } from './transport.js';
-import { renderCard, renderPetAvatar } from './cardview.js';
+import { renderCard } from './cardview.js';
+import {
+  AVATAR_HEADS,
+  AVATAR_HATS,
+  AVATAR_FACES,
+  AVATAR_OUTFITS,
+  AVATAR_BGS,
+  parseAvatar,
+  encodeAvatar,
+  randomAvatar,
+  renderCustomAvatar
+} from './avatar.js';
 import { renderUnoTable, stopRoundTimer } from './table.js';
 import { fx } from './fx.js';
 import { audio } from './audio.js';
 
-// Keep avatar helper pointing to generated Neon cartoon pet portraits
-const renderAvatarSVG = (avatarId, sizeClass = '') => renderPetAvatar(avatarId, sizeClass);
+// Render customizable comic character avatar (distinct from card illustrations!)
+const renderAvatarSVG = (avatarStr, sizeClass = '') => renderCustomAvatar(avatarStr, sizeClass);
 
 const STORAGE_PROFILE = 'php_player_profile_v1';
 const STORAGE_CUSTOM_DECKS = 'php_custom_decks_v1';
@@ -57,14 +68,14 @@ function loadPlayerProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || 'null');
     if (saved?.id && saved?.name) {
-      if (!AVATARS.some(a => a.id === saved.avatar)) saved.avatar = AVATARS[0].id;
+      saved.avatar = encodeAvatar(saved.avatar);
       return saved;
     }
   } catch {}
   const fresh = {
     id: genId('p'),
     name: randomFunnyName(),
-    avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)].id
+    avatar: randomAvatar()
   };
   localStorage.setItem(STORAGE_PROFILE, JSON.stringify(fresh));
   return fresh;
@@ -590,19 +601,77 @@ function renderTopbarProfile() {
 }
 
 function renderAvatarPickerInto(containerEl, onSelect) {
-  containerEl.innerHTML = AVATARS.map(a => `
-    <button type="button" class="avatar-option ${state.player.avatar === a.id ? 'selected' : ''}" data-avatar="${a.id}">
-      ${renderAvatarSVG(a.id)}
-      <span class="av-lbl">${esc(a.label)}</span>
-    </button>
-  `).join('');
+  if (!containerEl) return;
+  const cfg = parseAvatar(state.player.avatar);
 
-  containerEl.querySelectorAll('.avatar-option').forEach(btn => {
+  const rows = [
+    { key: 'h', label: '👤 หัว',      list: AVATAR_HEADS },
+    { key: 't', label: '🎩 หมวก/ผม',  list: AVATAR_HATS },
+    { key: 'f', label: '😜 สีหน้า',   list: AVATAR_FACES },
+    { key: 'o', label: '👕 ชุด',      list: AVATAR_OUTFITS }
+  ];
+
+  containerEl.className = 'avatar-customizer';
+  containerEl.innerHTML = `
+    <div class="av-cust-top">
+      <div class="av-cust-preview">
+        ${renderCustomAvatar(state.player.avatar, 'xl')}
+      </div>
+      <div class="av-cust-rows">
+        ${rows.map(r => `
+          <div class="av-cust-row">
+            <span class="av-cust-lbl">${r.label}</span>
+            <div class="av-cust-stepper">
+              <button type="button" class="av-step-btn" data-part="${r.key}" data-delta="-1" aria-label="ก่อนหน้า">‹</button>
+              <span class="av-step-name">${esc(r.list[cfg[r.key]].label)}</span>
+              <button type="button" class="av-step-btn" data-part="${r.key}" data-delta="1" aria-label="ถัดไป">›</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="av-cust-bg-row">
+      <span class="av-cust-lbl">🎨 สีพื้นหลัง</span>
+      <div class="av-bg-swatches">
+        ${AVATAR_BGS.map(bg => `
+          <button type="button" class="av-bg-dot ${cfg.b === bg.id ? 'active' : ''}"
+                  data-bg="${bg.id}" style="background:${bg.bg};border-color:${bg.dark};"
+                  title="${esc(bg.label)}" aria-label="${esc(bg.label)}"></button>
+        `).join('')}
+      </div>
+      <button type="button" class="btn btn-gold btn-xs av-rand-btn">🎲 สุ่มลุค</button>
+    </div>
+  `;
+
+  containerEl.querySelectorAll('.av-step-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      state.player.avatar = btn.dataset.avatar;
+      audio.play('click');
+      const key = btn.dataset.part;
+      const delta = Number(btn.dataset.delta);
+      const next = { ...parseAvatar(state.player.avatar) };
+      const lenMap = { h: AVATAR_HEADS.length, t: AVATAR_HATS.length, f: AVATAR_FACES.length, o: AVATAR_OUTFITS.length };
+      next[key] = ((next[key] + delta) % lenMap[key] + lenMap[key]) % lenMap[key];
+      state.player.avatar = encodeAvatar(next);
       savePlayerProfile();
       onSelect();
     });
+  });
+
+  containerEl.querySelectorAll('.av-bg-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.play('click');
+      const next = { ...parseAvatar(state.player.avatar), b: Number(btn.dataset.bg) };
+      state.player.avatar = encodeAvatar(next);
+      savePlayerProfile();
+      onSelect();
+    });
+  });
+
+  containerEl.querySelector('.av-rand-btn')?.addEventListener('click', () => {
+    audio.play('click');
+    state.player.avatar = randomAvatar();
+    savePlayerProfile();
+    onSelect();
   });
 }
 

@@ -8,6 +8,7 @@ import {
   getMaxPlayersForDeckCount,
   getRecommendedTokens
 } from './decks.js';
+import { randomAvatar } from './avatar.js';
 
 let uidCounter = 1;
 export function genId(prefix = 'id') {
@@ -180,7 +181,7 @@ export function addBotToRoom(room) {
   const botNames = ['น้องแมวเจ้าเล่ห์', 'กระต่ายสายบวก', 'งูเขียวจอมเวท', 'ปูเสฉวนนักแลก', 'หมาขุดหลุม', 'หุ่นดูดฝุ่นโหด', 'หนูกับดัก', 'เต่ากระดองเหล็ก', 'เจ้าเหมียวซ่า', 'บอทสายปั่น'];
   const used = new Set(room.players.map(p => p.name));
   const pickedName = botNames.find(n => !used.has(n)) || `Bot #${room.players.length + 1}`;
-  const avatar = AVATARS[room.players.length % AVATARS.length].id;
+  const avatar = randomAvatar(room.players.length);
   return joinRoom(room, {
     id: genId('bot'),
     name: pickedName,

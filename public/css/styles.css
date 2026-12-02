@@ -1762,3 +1762,114 @@ button, input, select {
   font-size: 9.5px;
   font-weight: 700;
 }
+
+
+/* =========================================================
+   CUSTOMIZABLE AVATAR BUILDER UI
+   ========================================================= */
+.avatar-customizer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--paper-warm, #FFF7E0);
+  border: 2.5px solid #18120F;
+}
+.av-cust-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.av-cust-preview {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.av-cust-rows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.av-cust-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.av-cust-lbl {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.av-cust-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFFFFF;
+  border: 2px solid #18120F;
+  border-radius: 999px;
+  padding: 2px 4px;
+}
+.av-step-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #18120F;
+  background: #FACC15;
+  color: #18120F;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.av-step-btn:hover { background: #FDE047; }
+.av-step-name {
+  min-width: 72px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.av-cust-bg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1.5px dashed rgba(24, 18, 15, 0.22);
+}
+.av-bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.av-bg-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid #18120F;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+.av-bg-dot:hover { transform: scale(1.18); }
+.av-bg-dot.active {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 2.5px #18120F, 0 0 0 4.5px #FACC15;
+}
+@media (max-width: 440px) {
+  .av-cust-top { flex-direction: column; }
+  .av-cust-rows { width: 100%; }
+}

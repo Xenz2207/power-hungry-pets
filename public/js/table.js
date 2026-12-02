@@ -4,7 +4,8 @@
 // personal face-up played rows (NO shared discard per PDF), and fanned hand.
 
 import { CARDS } from './decks.js';
-import { CARD_BACK_URL, getCardArtUrl, renderCard, renderCardMini } from './cardview.js';
+import { CARD_BACK_URL, renderCard, renderCardMini } from './cardview.js';
+import { renderAvatarSVGMarkup, getAvatarBgInfo } from './avatar.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -15,22 +16,28 @@ function esc(str) {
     .replaceAll("'", '&#39;');
 }
 
-const AVATAR_TO_CARD = {
-  cat: 10,
-  bunny: 3,
-  snake: 5,
-  turtle: 4,
-  crab: 8,
-  dog: 6,
-  fish: 1,
-  robo: 0,
-  raccoon: 9,
-  mouse: 2
-};
+// Distinct seat background themes for up to 16 players so every player stands out on the grey table!
+const PLAYER_SEAT_THEMES = [
+  { bg: 'rgba(239, 68, 68, 0.28)',   border: '#F87171', pill: '#DC2626' }, // Coral Red
+  { bg: 'rgba(14, 165, 233, 0.28)',  border: '#38BDF8', pill: '#0284C7' }, // Sky Blue
+  { bg: 'rgba(168, 85, 247, 0.28)',  border: '#C084FC', pill: '#7C3AED' }, // Violet
+  { bg: 'rgba(16, 185, 129, 0.28)',  border: '#34D399', pill: '#059669' }, // Emerald
+  { bg: 'rgba(249, 115, 22, 0.28)',  border: '#FB923C', pill: '#EA580C' }, // Tangerine
+  { bg: 'rgba(236, 72, 153, 0.28)',  border: '#F472B6', pill: '#DB2777' }, // Hot Pink
+  { bg: 'rgba(234, 179, 8, 0.30)',   border: '#FACC15', pill: '#B45309' }, // Amber Gold
+  { bg: 'rgba(20, 184, 166, 0.28)',  border: '#2DD4BF', pill: '#0F766E' }, // Teal
+  { bg: 'rgba(99, 102, 241, 0.28)',  border: '#818CF8', pill: '#4338CA' }, // Indigo
+  { bg: 'rgba(225, 29, 72, 0.28)',   border: '#FB7185', pill: '#BE123C' }, // Rose
+  { bg: 'rgba(132, 204, 22, 0.28)',  border: '#A3E635', pill: '#4D7C0F' }, // Lime
+  { bg: 'rgba(6, 182, 212, 0.28)',   border: '#22D3EE', pill: '#0E7490' }, // Cyan
+  { bg: 'rgba(217, 70, 239, 0.28)',  border: '#E879F9', pill: '#A21CAF' }, // Fuchsia
+  { bg: 'rgba(245, 158, 11, 0.28)',  border: '#FBBF24', pill: '#B45309' }, // Marigold
+  { bg: 'rgba(59, 130, 246, 0.28)',  border: '#60A5FA', pill: '#1D4ED8' }, // Cobalt
+  { bg: 'rgba(34, 197, 94, 0.28)',   border: '#4ADE80', pill: '#15803D' }  // Mint Green
+];
 
-function avatarArtUrl(avatarId) {
-  const v = AVATAR_TO_CARD[avatarId] ?? 10;
-  return { url: getCardArtUrl(v), value: v };
+function getSeatTheme(playerIndex) {
+  return PLAYER_SEAT_THEMES[playerIndex % PLAYER_SEAT_THEMES.length];
 }
 
 /**
@@ -144,13 +151,15 @@ export function renderUnoTable(room, viewerId, callbacks) {
     : orderedOpponents.length >= 5 ? 'compact'
     : '';
 
-  // 1. Render Opponents around ellipse
+  // 1. Render Opponents around ellipse (each player gets a distinct background color!)
   const oppLayer = document.getElementById('uno-opponents-layer');
   if (oppLayer) {
     oppLayer.innerHTML = orderedOpponents.map((p, idx) => {
       const pos = seatCoords[idx] || { left: 50, top: 16, side: 'top' };
       const isTurn = g.activePlayerId === p.id && g.phase !== 'round-over' && g.phase !== 'match-over';
-      const av = avatarArtUrl(p.avatar);
+      const origIndex = Math.max(0, g.players.findIndex(pl => pl.id === p.id));
+      const seatTheme = getSeatTheme(origIndex);
+      const avBg = getAvatarBgInfo(p.avatar);
       const tokensHtml = Array.from({ length: g.tokensToWin }, (_, i) => i < p.tokens ? '🏆' : '⚪').join('');
 
       // Fanned card backs matching handCount (1 or 2)
@@ -172,18 +181,17 @@ export function renderUnoTable(room, viewerId, callbacks) {
       return `
         <div class="uno-seat side-${pos.side} ${densityClass} ${isTurn ? 'active-turn' : ''} ${p.eliminated ? 'eliminated' : ''} ${p.shielded ? 'shielded' : ''}"
              data-seat-id="${esc(p.id)}"
-             style="left:${pos.left}%;top:${pos.top}%;">
+             style="left:${pos.left}%;top:${pos.top}%;--seat-bg:${seatTheme.bg};--seat-border:${seatTheme.border};--seat-pill:${seatTheme.pill};">
           <div class="uno-seat-core">
             <div class="uno-avatar-wrap">
-              <div class="uno-avatar-frame">
+              <div class="uno-avatar-frame" style="background:${avBg.bg};border-color:${seatTheme.border};">
                 ${isTurn ? `
                   <svg class="uno-countdown-svg" viewBox="0 0 88 88">
                     <rect class="uno-countdown-rect" x="4" y="4" width="80" height="80" rx="20"/>
                   </svg>
                 ` : ''}
                 <div class="uno-avatar-inner">
-                  <img src="${av.url}" alt="${esc(p.name)}" draggable="false"
-                       onerror="window.__phpCardFallback(this, ${av.value})" />
+                  ${renderAvatarSVGMarkup(p.avatar)}
                 </div>
                 ${p.eliminated ? '<span class="uno-elim-stamp">💀 ตกรอบ</span>' : ''}
               </div>
@@ -307,25 +315,28 @@ export function renderUnoTable(room, viewerId, callbacks) {
     if (detailEl) detailEl.textContent = g.lastEvent?.detail || 'จั่วไพ่แล้วเลือกเล่น 1 ใบเพื่อใช้ความสามารถ';
   }
 
-  // 6. Bottom-Left Self Avatar & Profile
+  // 6. Bottom-Left Self Avatar & Profile (with its own distinct seat color!)
   const isMyPlayTurn = g.phase === 'play-card' && g.activePlayerId === me.id && !me.eliminated;
   const isMyTurnAny = isMyPlayTurn || isMyDrawChoice;
   const selfProfileEl = document.getElementById('uno-self-profile');
   if (selfProfileEl) {
-    const myAv = avatarArtUrl(me.avatar);
+    const myTheme = getSeatTheme(myIndex);
+    const myBg = getAvatarBgInfo(me.avatar);
     const myTokensHtml = Array.from({ length: g.tokensToWin }, (_, i) => i < me.tokens ? '🏆' : '⚪').join('');
     selfProfileEl.className = `uno-self-profile ${isMyTurnAny ? 'my-turn' : ''} ${me.eliminated ? 'eliminated' : ''} ${me.shielded ? 'shielded' : ''}`;
     selfProfileEl.dataset.seatId = me.id;
+    selfProfileEl.style.setProperty('--seat-bg', myTheme.bg);
+    selfProfileEl.style.setProperty('--seat-border', myTheme.border);
+    selfProfileEl.style.setProperty('--seat-pill', myTheme.pill);
     selfProfileEl.innerHTML = `
-      <div class="uno-self-avatar-box">
+      <div class="uno-self-avatar-box" style="background:${myBg.bg};border-color:${myTheme.border};">
         ${isMyTurnAny ? `
           <svg class="uno-countdown-svg" viewBox="0 0 96 96">
             <rect class="uno-countdown-rect" x="4" y="4" width="88" height="88" rx="22"/>
           </svg>
         ` : ''}
         <div class="uno-avatar-inner">
-          <img src="${myAv.url}" alt="${esc(me.name)}" draggable="false"
-               onerror="window.__phpCardFallback(this, ${myAv.value})" />
+          ${renderAvatarSVGMarkup(me.avatar)}
         </div>
         ${me.eliminated ? '<span class="uno-elim-stamp">💀 ตกรอบ</span>' : ''}
       </div>

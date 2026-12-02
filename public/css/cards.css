@@ -489,3 +489,15 @@ h1, h2, h3, h4, .brand-title, .panel-title, .view-heading, .btn, .room-code-badg
 .php-pet-avatar.sm { width: 40px; height: 40px; border-radius: 11px; }
 .php-pet-avatar.md { width: 54px; height: 54px; border-radius: 14px; border-width: 3px; }
 .php-pet-avatar.lg { width: 68px; height: 68px; border-radius: 16px; border-width: 3px; }
+
+.custom-avatar-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.php-pet-avatar.xl {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  border-width: 3.5px;
+}
